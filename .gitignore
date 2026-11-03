@@ -1,0 +1,9 @@
+#R files created automatically
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+#Personal R files
+Final_Project.Rproj
+Dataset_Exploration.R
