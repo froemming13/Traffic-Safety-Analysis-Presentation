@@ -171,6 +171,7 @@ test.df <- us_subset2[-train.idx,]
 
 train.df <- subset(train.df, select = -c(ST_CASE))
 str(train.df)
+
 ################################
 # Baseline Forest -------------#
 ################################
@@ -181,3 +182,52 @@ usforest <- randomForest(severe_bin ~ .,
                          mtry = 4)
 
 usforest
+
+# Not horrible. OOB at 14.62%
+
+################################
+# Tuning Forest ---------------#
+################################
+
+# We will be finding a good mtry that optimizes the model.
+
+# (1). Defining our model, our tunable parameter is mtry.
+rf_model <- rand_forest(mtry = tune(),
+                        trees = 500) %>%
+  set_mode("classification") %>%
+  set_engine("randomForest")
+
+# (2). Creating a recipe
+rf_rec <- recipe(severe_bin ~ .,
+                 data = train.df)
+
+# (3). Creating a workflow
+rf_wf <- workflow() %>% add_model(rf_model) %>% add_recipe(rf_rec)
+
+# (4). Creating folds for cross validation
+set.seed(13)
+folds <- vfold_cv(train.df, v = 5)
+
+# (5). Tune the forest
+rf_tuned <- tune_grid(
+  rf_wf,
+  resamples = folds,
+  grid = tibble(mtry = c(1:17)),
+  metrics = metric_set(roc_auc)
+)
+
+# (6). Extracting AUC estimates
+rf_results <- rf_tuned %>% collect_metrics()
+View(rf_results)
+
+# Now we are going to automatically grab the best mtry value.
+best_mtry <- select_best(rf_tuned, metric = "roc_auc")
+best_mtry
+
+# Fitting the final forest.
+final_usforest <- randomForest(severe_bin ~ .,
+                               data = train.df,
+                               ntree = 500,
+                               mtry = best_params %>% pull(mtry),
+                               )
+
