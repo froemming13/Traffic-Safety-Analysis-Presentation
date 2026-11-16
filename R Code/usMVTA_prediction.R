@@ -55,6 +55,8 @@ table(us_subset$severe_bin, useNA = "ifany")
 # Imputing NA values as the median
 us_subset$severe_bin[is.na(us_subset$severe_bin)] <- median(us_subset$severe_bin, na.rm = TRUE)
 
+us_subset$severe_bin <- as.factor(us_subset$severe_bin)
+
 table(us_subset$severe_bin, useNA="ifany")
 
 # We need to remove variables that should not be in the models.
@@ -116,6 +118,10 @@ us_subset2$GENDER <- as.character(us_subset2$GENDER)
 us_subset2$GENDER[is.na(us_subset2$GENDER)] <- "Unknown"
 us_subset2$GENDER <- as.factor(us_subset2$GENDER)
 
+us_subset2$RACE <- as.character(us_subset2$RACE)
+us_subset2$RACE[is.na(us_subset2$RACE)] <- "Unknown"
+us_subset2$RACE <- as.factor(us_subset2$RACE)
+
 us_subset2$HIT_RUN <- as.character(us_subset2$HIT_RUN)
 us_subset2$HIT_RUN[is.na(us_subset2$HIT_RUN)] <- "Unknown"
 us_subset2$HIT_RUN <- as.factor(us_subset2$HIT_RUN)
@@ -132,14 +138,23 @@ us_subset2$PREV <- as.character(us_subset2$PREV)
 us_subset2$PREV[is.na(us_subset2$PREV)] <- "Unknown"
 us_subset2$PREV <- as.factor(us_subset2$PREV)
 
-# Finally, removing SPEC_USE as it has minimal reports of special use
-# and RACE, as it raises ethical concerns.
+# Condensing 21 levels down for BODY_TYP
+table(us_subset2$BODY_TYP)
 us_subset2 <- us_subset2 %>%
-  select(-c(SPEC_USE, RACE))
+  mutate(BODY_TYP = fct_collapse(BODY_TYP, `other vehicles` = c("sedan (unknown door number)",
+                                 "large limousine", "hatchback (unknown door number)",
+                                 "auto-based pickup", "auto-based panel",
+                                 "3-door coupe")))
+table(us_subset2$BODY_TYP)
+
+# Finally, removing SPEC_USE as it has minimal reports of special use
+us_subset2 <- us_subset2 %>%
+  select(-c(SPEC_USE))
 
 # And now, checking the data set.
 str(us_subset2)
 summary(us_subset2)
+colSums(is.na(us_subset2))
 
 ################################
 # Training & Test Data --------#
@@ -148,10 +163,21 @@ summary(us_subset2)
 # (1.) Split the data in a 70% split with seed 13.
 
 RNGkind(sample.kind = "default")
+set.seed(13)
+train.idx <- sample(x = 1:nrow(us_subset2), size = 0.7*nrow(us_subset2))
 
-train.idx <- sample(x = 1:nrow(us_subset), size = 0.7*nrow(us_subset))
-
-train.df <- us_subset[train.idx,]
-test.df <- us_subset[-train.idx,]
+train.df <- us_subset2[train.idx,]
+test.df <- us_subset2[-train.idx,]
 
 train.df <- subset(train.df, select = -c(ST_CASE))
+str(train.df)
+################################
+# Baseline Forest -------------#
+################################
+
+usforest <- randomForest(severe_bin ~ .,
+                         data = train.df,
+                         ntree = 500,
+                         mtry = 4)
+
+usforest
