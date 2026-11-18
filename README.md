@@ -1,8 +1,10 @@
 # Title here
 
-This repository contains a data analytics project for predicting the outcome of BLANK. The target variable is binary: INSERT BINARY VARIABLE as either successful ('1') or failed ('0').
+This repository contains a CAS (Casualty Actuarial Society) dataset that is comprised of information on U.S. vehicle traffic accidents from 2001-2020. It has 49 variables and 1,583,520 rows of data.
 
-The work was developed as a final project for Drake University, year 2026-2027.
+For this, a sample will be taken of 50,000 rows for reproducibility.
+
+The work was developed as a final project for Drake University, academic year 2026-2027.
 
 ## Project Overview
 

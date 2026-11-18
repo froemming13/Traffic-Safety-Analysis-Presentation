@@ -99,7 +99,7 @@ plot(rocCurve, print.thres = TRUE, print.auc = TRUE)
 # We have a specificity of 0.783 and a sensitivity of 0.760
 # So, we will predict a non-severe injury 78.3% of the time there is actually
 # a non-severe injury.
-# However, we will predict a severe injury 76.0% of the time when a severe
+# We will predict a severe injury 76.0% of the time when a severe
 # injury actually occurs.
 
 # Area under the curve is 0.845
@@ -206,3 +206,137 @@ exp(beta)
 
 confint(m9)
 exp(confint(m9))
+
+
+################################
+# Lasso & Ridge ---------------#
+################################
+RNGkind(sample.kind = "default")
+set.seed(13)
+
+train2.idx <- sample(x = 1:nrow(us_subset2), size = 0.7*nrow(us_subset2))
+
+train2.df <- us_subset2[train.idx,]
+test2.df <- us_subset2[-train.idx,]
+train2.df <- subset(train2.df, select = -c(ST_CASE))
+test2.df <- subset(test2.df, select = -c(ST_CASE))
+
+# (1). Logistic regression
+
+lr_mle <- glm(severe_bin ~ .,
+              data = train2.df,
+              family = binomial(link = "logit"))
+
+lr_mle_coefs <- coef(lr_mle)
+lr_mle_coefs
+
+
+# (2). Lasso & Ridge regression
+
+x.train <- model.matrix(severe_bin ~ .,
+                        data = train2.df)[,-1]
+
+x.test <- model.matrix(severe_bin ~ .,
+                       data = test2.df)[,-1]
+
+y.train <- as.numeric(as.character(train2.df$severe_bin))
+y.test <- as.numeric(as.character(test2.df$severe_bin))
+
+
+# (3). Using cross validation to estimate our models
+
+set.seed(13)
+
+lr_lasso_cv <- cv.glmnet(x.train,
+                         y.train,
+                         family = binomial(link = "logit"),
+                         alpha = 1)
+
+lr_ridge_cv <- cv.glmnet(x.train,
+                         y.train,
+                         family = binomial(link = "logit"),
+                         alpha = 0)
+
+best_lasso_lambda <- lr_lasso_cv$lambda.min
+best_ridge_lambda <- lr_ridge_cv$lambda.min
+
+
+# (4). Fitting final models
+
+final_lasso <- glmnet(x.train, y.train,
+                      family = binomial(link = "logit"),
+                      alpha = 1,
+                      lambda = best_lasso_lambda)
+
+final_ridge <- glmnet(x.train, y.train,
+                      family = binomial(link = "logit"),
+                      alpha = 0,
+                      lambda = best_ridge_lambda)
+
+
+# (5). Comparing coefficients
+
+lr_lasso_coefs <- coef(final_lasso)
+lr_ridge_coefs <- coef(final_ridge)
+
+lr_lasso_coefs
+lr_ridge_coefs
+
+
+# (6). Predicted probabilities
+
+test.df.preds <- test.df %>%
+  mutate(mle_pred = predict(lr_mle, newdata = test.df,
+                            type = "response"),
+         lasso_pred = predict(final_lasso, x.test,
+                              type = "response")[,1],
+         ridge_pred = predict(final_ridge, x.test,
+                              type = "response")[,1])
+
+cor(test.df.preds$mle_pred, test.df.preds$lasso_pred)
+cor(test.df.preds$mle_pred, test.df.preds$ridge_pred)
+cor(test.df.preds$ridge_pred, test.df.preds$lasso_pred)
+
+################################
+# Model Comparison ------------#
+################################
+
+# (1). ROC curves
+
+mle_roc <- roc(response = test.df$severe_bin,
+               predictor = test.df.preds$mle_pred,
+               levels = c("0","1"))
+
+lasso_roc <- roc(response = test2.df$severe_bin,
+                 predictor = test2.df.preds$lasso_pred,
+                 levels = c("0","1"))
+
+ridge_roc <- roc(response = test2.df$severe_bin,
+                 predictor = test2.df.preds$ridge_pred,
+                 levels = c("0","1"))
+
+plot(mle_roc, col = "blue", print.auc = TRUE,
+     main = "ROC Curve Comparison")
+
+plot(lasso_roc, col = "red", add = TRUE,
+     print.auc = TRUE, print.auc.y = 0.4)
+
+plot(ridge_roc, col = "green", add = TRUE,
+     print.auc = TRUE, print.auc.y = 0.3)
+
+plot(rocCurve, col = "black", add = TRUE,
+     print.auc = TRUE, print.auc.y = 0.2)
+
+legend("bottomright",
+       legend = c("MLE", "Lasso", "Ridge", "Random Forest"),
+       col = c("blue", "red", "green", "black"),
+       lwd = 2)
+
+
+# (2). AUC values
+
+auc(mle_roc)
+auc(lasso_roc)
+auc(ridge_roc)
+auc(rocCurve)
+
