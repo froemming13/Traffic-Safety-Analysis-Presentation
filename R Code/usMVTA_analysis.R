@@ -78,6 +78,8 @@ final_usforest <- randomForest(severe_bin ~ .,
                                importance = TRUE
 )
 
+final_usforest
+# OOB rate is 14.73%, about the same as earlier.
 
 ################################
 # Forest Results --------------#
@@ -96,13 +98,13 @@ rocCurve <- roc(response = test.df$severe_bin,
 plot(rocCurve, print.thres = TRUE, print.auc = TRUE)
 
 # Interpretations:
-# We have a specificity of 0.783 and a sensitivity of 0.760
-# So, we will predict a non-severe injury 78.3% of the time there is actually
+# We have a specificity of 0.781 and a sensitivity of 0.761
+# So, we will predict a non-severe injury 78.1% of the time there is actually
 # a non-severe injury.
-# We will predict a severe injury 76.0% of the time when a severe
+# We will predict a severe injury 76.1% of the time when a severe
 # injury actually occurs.
 
-# Area under the curve is 0.845
+# Area under the curve is 0.844
 
 # Now we are creating a column of predicted values to see how our forest performs.
 pi_star <- coords(rocCurve, "best", ret="threshold")$threshold[1]
@@ -180,7 +182,6 @@ m7 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
 
 BIC(m7) #37506.89
 
-
 # Model 8
 m8 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
             DRINKING + BODY_TYP + HOUR + RACE +
@@ -207,6 +208,40 @@ exp(beta)
 confint(m9)
 exp(confint(m9))
 
+# The exponentiated confidence intervals allow for interpretation of coefficients
+# in terms of odds ratios. These are calculated at the 5% significance level.
+# For example, drinking and drug use are associated with increased odds of the
+# severe outcome, whereas certain heavier vehicle types have significantly lower
+# odds compared to the baseline category. Certain variables that stand out
+# (and do not include 1 in their range) are considered significant.
+# Any variables that include 1 in their range do not provide sufficient
+# evidence of association at the 5% significance level.
+
+## Significant Increases
+# PREV1: (2.706, 3.074) - between 2.7 and 3.1 times the odds.
+# PREVUnknown: (4.978, 6.354) - between 5 and 6.4 times the odds compared
+#                               to the baseline category.
+# AGE: (1.021, 1.024) - a near negligable increase in odds per additional year.
+# DRINKINGYes: (2.349, 2.915) - between 2.3 and 2.9 times the odds of causing a
+#                               severe injury compared to the baseline (DRINKINGNo).
+# 2-door sedan: (1.059, 1.497) - between 1 and 1.5 times the odds compared
+#                                to the baseline category.
+# Motorcycles: (14.659, 25.296) - between 14.7 and 25.3 times the odds compared
+#                                 to the baseline category.
+# DRUGSYes: (2.777, 4.064) - between 2.8 and 4 times the odds compared to the
+#                            baseline category (DRUGSNo)
+
+##Significant Decreases
+# Collision with object not fixed: (0.126, 0.166) - odds are 83-87% lower than
+#                                                   the baseline.
+# Light trucks: (0.399, 0.581) - between 0.4 and 0.6 times the odds of the baseline.
+# Heavy trucks: (0.102, 0.193) - between 0.1 and 0.2 times the odds of the baseline.
+# HOUR: (0.979, 0.987) - a negligable decrease in odds per additional hour.
+# MOD_YEAR: (0.961, 0.968) - a small decrease in odds per additional model year.
+
+## Not significant variables: these ranges included 1.
+# Non-collision, 4/5-door hatchback, Other vehicles, 4-door sedan,
+# Convertible, Station wagon.
 
 ################################
 # Lasso & Ridge ---------------#
@@ -216,8 +251,8 @@ set.seed(13)
 
 train2.idx <- sample(x = 1:nrow(us_subset2), size = 0.7*nrow(us_subset2))
 
-train2.df <- us_subset2[train.idx,]
-test2.df <- us_subset2[-train.idx,]
+train2.df <- us_subset2[train2.idx,]
+test2.df <- us_subset2[-train2.idx,]
 train2.df <- subset(train2.df, select = -c(ST_CASE))
 test2.df <- subset(test2.df, select = -c(ST_CASE))
 
@@ -230,7 +265,6 @@ lr_mle <- glm(severe_bin ~ .,
 lr_mle_coefs <- coef(lr_mle)
 lr_mle_coefs
 
-
 # (2). Lasso & Ridge regression
 
 x.train <- model.matrix(severe_bin ~ .,
@@ -241,7 +275,6 @@ x.test <- model.matrix(severe_bin ~ .,
 
 y.train <- as.numeric(as.character(train2.df$severe_bin))
 y.test <- as.numeric(as.character(test2.df$severe_bin))
-
 
 # (3). Using cross validation to estimate our models
 
@@ -293,8 +326,18 @@ test.df.preds <- test.df %>%
          ridge_pred = predict(final_ridge, x.test,
                               type = "response")[,1])
 
+# The predicted probabilities from the three models were highly
+# correlated. This suggests that the models produced very similar predictions
+# on the test dataset. Lasso and Ridge regularization did not substantially change
+# the overall pattern of predicted probabilities compared to the MLE model.
+
+# MLE and Lasso are 99.92% correlated.
 cor(test.df.preds$mle_pred, test.df.preds$lasso_pred)
+
+# MLE and Ridge are 99.54% correlated.
 cor(test.df.preds$mle_pred, test.df.preds$ridge_pred)
+
+# Ridge and Lasso are 99.71% correlated.
 cor(test.df.preds$ridge_pred, test.df.preds$lasso_pred)
 
 ################################
@@ -308,11 +351,11 @@ mle_roc <- roc(response = test.df$severe_bin,
                levels = c("0","1"))
 
 lasso_roc <- roc(response = test2.df$severe_bin,
-                 predictor = test2.df.preds$lasso_pred,
+                 predictor = test.df.preds$lasso_pred,
                  levels = c("0","1"))
 
 ridge_roc <- roc(response = test2.df$severe_bin,
-                 predictor = test2.df.preds$ridge_pred,
+                 predictor = test.df.preds$ridge_pred,
                  levels = c("0","1"))
 
 plot(mle_roc, col = "blue", print.auc = TRUE,
@@ -335,8 +378,19 @@ legend("bottomright",
 
 # (2). AUC values
 
-auc(mle_roc)
-auc(lasso_roc)
-auc(ridge_roc)
-auc(rocCurve)
+# The MLE, Lasso, and Ridge models showed a very similar performance.
+# Lasso produced the highest AUC among the three, but the difference was minimal
+# and suggests that regularization did not meaningfully improve the model's ability
+# to differentiate between the outcome. This matches the high
+# correlation predictions across the three.
+# The separate model (represented by the Random Forest) achieved the highest
+# AUC, showing slightly stronger differentiation.
+
+# However, logistic regression remains competitive, and offers the
+# advantage of interpretability.
+
+auc(mle_roc) # 0.8371
+auc(lasso_roc) # 0.8375
+auc(ridge_roc) # 0.8366
+auc(rocCurve) # 0.8439
 
