@@ -116,29 +116,49 @@ table(us_subset2$HARM_EV)
 us_subset2$HARM_EV <- factor(us_subset2$HARM_EV)
 
 # Adding an "Unknown" Category for Categorical Variables
-us_subset2$GENDER <- as.character(us_subset2$GENDER)
-us_subset2$GENDER[is.na(us_subset2$GENDER)] <- "Unknown"
-us_subset2$GENDER <- as.factor(us_subset2$GENDER)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    GENDER = as.character(GENDER),
+    GENDER = ifelse(is.na(GENDER), "Unknown", GENDER),
+    GENDER = factor(GENDER)
+  )
 
-us_subset2$RACE <- as.character(us_subset2$RACE)
-us_subset2$RACE[is.na(us_subset2$RACE)] <- "Unknown"
-us_subset2$RACE <- as.factor(us_subset2$RACE)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    RACE = as.character(RACE),
+    RACE = ifelse(is.na(RACE), "Unknown", RACE),
+    RACE = factor(RACE)
+  )
 
-us_subset2$HIT_RUN <- as.character(us_subset2$HIT_RUN)
-us_subset2$HIT_RUN[is.na(us_subset2$HIT_RUN)] <- "Unknown"
-us_subset2$HIT_RUN <- as.factor(us_subset2$HIT_RUN)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    HIT_RUN = as.character(HIT_RUN),
+    HIT_RUN = ifelse(is.na(HIT_RUN), "Unknown", HIT_RUN),
+    HIT_RUN = factor(HIT_RUN)
+  )
 
-us_subset2$BODY_TYP <- as.character(us_subset2$BODY_TYP)
-us_subset2$BODY_TYP[is.na(us_subset2$BODY_TYP)] <- "Unknown"
-us_subset2$BODY_TYP <- as.factor(us_subset2$BODY_TYP)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    BODY_TYP = as.character(BODY_TYP),
+    BODY_TYP = ifelse(is.na(BODY_TYP), "Unknown", BODY_TYP),
+    BODY_TYP = factor(BODY_TYP)
+  )
 
-us_subset2$WEATHER <- as.character(us_subset2$WEATHER)
-us_subset2$WEATHER[is.na(us_subset2$WEATHER)] <- "Unknown"
-us_subset2$WEATHER <- as.factor(us_subset2$WEATHER)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    WEATHER = as.character(WEATHER),
+    WEATHER = ifelse(is.na(WEATHER), "Unknown", WEATHER),
+    WEATHER = factor(WEATHER)
+  )
 
-us_subset2$PREV <- as.character(us_subset2$PREV)
-us_subset2$PREV[is.na(us_subset2$PREV)] <- "Unknown"
-us_subset2$PREV <- as.factor(us_subset2$PREV)
+us_subset2 <- us_subset2 %>%
+  mutate(
+    PREV = as.character(PREV),
+    PREV = ifelse(is.na(PREV), "Unknown", PREV),
+    PREV = factor(PREV,
+                  levels = c("0", "1", "Unknown"),
+                  labels = c("No", "Yes", "Unknown"))
+  )
 
 # Condensing 21 levels down for BODY_TYP
 table(us_subset2$BODY_TYP)
@@ -157,4 +177,5 @@ us_subset2 <- us_subset2 %>%
 str(us_subset2)
 summary(us_subset2)
 colSums(is.na(us_subset2))
+View(us_subset2)
 
