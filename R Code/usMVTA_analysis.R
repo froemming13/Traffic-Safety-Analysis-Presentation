@@ -249,17 +249,12 @@ exp(confint(m9))
 RNGkind(sample.kind = "default")
 set.seed(13)
 
-train2.idx <- sample(x = 1:nrow(us_subset2), size = 0.7*nrow(us_subset2))
-
-train2.df <- us_subset2[train2.idx,]
-test2.df <- us_subset2[-train2.idx,]
-train2.df <- subset(train2.df, select = -c(ST_CASE))
-test2.df <- subset(test2.df, select = -c(ST_CASE))
+test.df <- subset(test.df, select = -c(ST_CASE))
 
 # (1). Logistic regression
 
 lr_mle <- glm(severe_bin ~ .,
-              data = train2.df,
+              data = train.df,
               family = binomial(link = "logit"))
 
 lr_mle_coefs <- coef(lr_mle)
@@ -268,13 +263,13 @@ lr_mle_coefs
 # (2). Lasso & Ridge regression
 
 x.train <- model.matrix(severe_bin ~ .,
-                        data = train2.df)[,-1]
+                        data = train.df)[,-1]
 
 x.test <- model.matrix(severe_bin ~ .,
-                       data = test2.df)[,-1]
+                       data = test.df)[,-1]
 
-y.train <- as.numeric(as.character(train2.df$severe_bin))
-y.test <- as.numeric(as.character(test2.df$severe_bin))
+y.train <- as.numeric(as.character(train.df$severe_bin))
+y.test <- as.numeric(as.character(test.df$severe_bin))
 
 # (3). Using cross validation to estimate our models
 
@@ -350,11 +345,11 @@ mle_roc <- roc(response = test.df$severe_bin,
                predictor = test.df.preds$mle_pred,
                levels = c("0","1"))
 
-lasso_roc <- roc(response = test2.df$severe_bin,
+lasso_roc <- roc(response = test.df$severe_bin,
                  predictor = test.df.preds$lasso_pred,
                  levels = c("0","1"))
 
-ridge_roc <- roc(response = test2.df$severe_bin,
+ridge_roc <- roc(response = test.df$severe_bin,
                  predictor = test.df.preds$ridge_pred,
                  levels = c("0","1"))
 
