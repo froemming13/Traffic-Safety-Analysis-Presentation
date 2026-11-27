@@ -67,6 +67,10 @@ ggplot(data = cluster_long) +
 
 us_subset2$km_cluster <- as.factor(subset2_kmeans$cluster)
 
+################################
+# Investigating ---------------#
+################################
+
 # Looking more in depth at cluster 1
 cluster1 <- subset(us_subset2, km_cluster == "1")
 
@@ -131,6 +135,10 @@ summary(cluster6)
 # Important note: 115 of 118 of the records are buses.
 # It has an injury rate of 1.69%.
 
+################################
+# Interpretations -------------#
+################################
+
 ## Clusters and their most defining characteristics
 # Cluster 1 has the youngest population, where most crashes take place
 # in the evening.
@@ -150,3 +158,63 @@ summary(cluster6)
 # cluster.
 
 # The biggest separation comes from the numerical variables.
+
+################################
+# Cluster Summary Table -------#
+################################
+
+us_subset2$severe_num <- as.numeric(as.character(us_subset2$severe_bin))
+
+cluster_summary <- aggregate(
+  cbind(AGE, NUMOCCS, MOD_YEAR, HOUR, NUM_VEH, severe_num) ~ km_cluster,
+  data = us_subset2,
+  FUN = median
+)
+
+cluster_summary
+
+table(us_subset2$km_cluster)
+
+# In relation to the original dataset:
+
+summary(us_subset2)
+
+# The original data set has a median age of 32.
+
+# Cluster 1: the median age is below the overall median in the full dataset,
+# otherwise similar across the board.
+
+# Cluster 2: the median age is below the overall median,
+# and it's median hour (6 AM) is lower than the overall dataset (3 PM).
+
+# Cluster 3: median age is significantly higher than the original dataset.
+
+# Cluster 4: the median model year (1994) is significantly older 
+# than the overall median model year (2002).
+
+# Cluster 5: the median age is higher than the overall median,
+# and the median model year (2013) is newer than the overall model year (2002).
+
+# Cluster 6: the median occupants (34) is significantly higher than the original
+# dataset. Likely due to the bus records.
+
+
+################################
+# Injury Rate by Cluster ------#
+################################
+
+cluster_injury <- aggregate(
+  severe_num ~ km_cluster,
+  data = us_subset2,
+  FUN = mean
+)
+
+ggplot(data = cluster_injury) +
+  geom_bar(aes(x = km_cluster, y = severe_num),
+           stat = "identity") +
+  labs(title = "Severe Injury Proportion by Cluster",
+       x = "Cluster",
+       y = "Severe Injury Proportion") +
+  scale_y_continuous(labels = scales::percent) +
+  theme_minimal()
+
