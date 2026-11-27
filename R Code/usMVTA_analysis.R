@@ -271,6 +271,17 @@ x.test <- model.matrix(severe_bin ~ .,
 y.train <- as.numeric(as.character(train.df$severe_bin))
 y.test <- as.numeric(as.character(test.df$severe_bin))
 
+# Had issues with extra columns, double checking to ensure they match
+ncol(x.train)
+ncol(x.test)
+
+colnames(x.train)
+colnames(x.test)
+
+# Removing extra columns if necessary
+
+x.test <- x.test[, colnames(x.train), drop = FALSE]
+
 # (3). Using cross validation to estimate our models
 
 set.seed(13)
