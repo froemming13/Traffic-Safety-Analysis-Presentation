@@ -125,8 +125,10 @@ test.df
 varImpPlot(final_usforest, type = 1)
 
 # From the provided image, we can see the ranking of our variables.
-# We can see our top variable is PREV, followed by
-# AGE, HARM_EV, DRINKING, and BODY_TYP.
+# This allows me to put each variable in to see how it improves the model.
+
+# I am choosing a binomial family with a logit link to allow for the use of
+# odds for future interpretation and odds ratios.
 
 # So, starting with model 1.
 
@@ -387,8 +389,9 @@ legend("bottomright",
 # The MLE, Lasso, and Ridge models showed a very similar performance.
 # Lasso produced the highest AUC among the three, but the difference was minimal
 # and suggests that regularization did not meaningfully improve the model's ability
-# to differentiate between the outcome. This matches the high
-# correlation predictions across the three.
+# to differentiate between the outcome. This is because
+# the dataset (in the sample), is relatively narrow with 17 variables.
+# This result matches the high correlation predictions across the three.
 # The separate model (represented by the Random Forest) achieved the highest
 # AUC, showing slightly stronger differentiation.
 

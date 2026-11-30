@@ -115,19 +115,19 @@ ggplot(data = cluster_injury) +
 # (5). ROC Curve comparison
 
 plot(mle_roc, col = "#a6611a", lwd = 2.5, lty = 1,
-     print.auc = FALSE,
+     print.auc = TRUE,print.auc.y = 0.3, print.auc.x = 0.4,
      main = "ROC Curve Comparison",
      xlab = "False Positive Rate",
      ylab = "True Positive Rate")
 
 plot(lasso_roc, col = "#dfc27d", add = TRUE, lwd = 2.5, lty = 2,
-     print.auc = FALSE)
+     print.auc = TRUE, print.auc.y = 0.225, print.auc.x = 0.4)
 
 plot(ridge_roc, col = "#80cdc1", add = TRUE, lwd = 2.5, lty = 3,
-     print.auc = FALSE)
+     print.auc = TRUE, print.auc.y = 0.15, print.auc.x = 0.4)
 
 plot(rocCurve, col = "#018571", add = TRUE, lwd = 2.5, lty = 4,
-     print.auc = FALSE)
+     print.auc = TRUE, print.auc.y = 0.075, print.auc.x = 0.4)
 
 legend("bottomright",
        legend = c("MLE", "Lasso", "Ridge", "Random Forest"),

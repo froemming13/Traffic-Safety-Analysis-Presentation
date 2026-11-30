@@ -206,6 +206,9 @@ summary(us_subset2)
 # Injury Rate by Cluster ------#
 ################################
 
+# This allows us to see the proportion of severe injuries each cluster/grouping
+# takes up.
+
 cluster_injury <- aggregate(
   severe_num ~ km_cluster,
   data = us_subset2,
