@@ -102,10 +102,8 @@ cluster_injury <- aggregate(
 
 ggplot(data = cluster_injury) +
   geom_bar(aes(x = km_cluster, y = severe_num),
-           stat = "identity") +
-  scale_fill_manual(values = c("#a6611a", "#dfc27d",
-                               "#80cdc1", "#018571",
-                               "#a6611a", "#dfc27d")) +
+           stat = "identity",
+           fill="#018571") +
   labs(title = "Severe Injury Proportion by Cluster",
        x = "Cluster",
        y = "Severe Injury Proportion") +
