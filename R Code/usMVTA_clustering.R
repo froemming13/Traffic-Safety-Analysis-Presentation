@@ -7,6 +7,7 @@ library(reshape2)
 ################################
 # K-Means Clustering ----------#
 ################################
+set.seed(13)
 
 View(us_subset2)
 str(us_subset2)
@@ -52,6 +53,8 @@ ggplot() +
        y = "Total Within-Cluster Sum of Squares") +
   theme_minimal()
 
+# Based on the Elbow Plot, we will choose 6 centers. This is because
+# from that point, adding more centers will give us diminishing returns.
 subset2_kmeans <- kmeans(cluster_stand, centers = 6)
 
 cluster_vars$km_cluster <- as.factor(subset2_kmeans$cluster)
@@ -76,88 +79,86 @@ cluster1 <- subset(us_subset2, km_cluster == "1")
 
 summary(cluster1)
 
-# Early-twenties cluster
-# Cluster 1 is centered around late afternoon/evening (5 PM), with a median age of 23.
-# Median of 2 occupants, and model year of 2003.
-# Mainly collisions against motor vehicles specifically (80.35%)
-# It also has a severe injury rate of 14.27% (1,961 / 11,786)
+## Bus-related cluster
+# Cluster 1 is centered around afternoon (3 PM), with a median age of 14.
+# Median occupants of 34, with a model year of 2000.
+# Important note: 115 of 118 of the records are buses.
+# It has an injury rate of 1.69% (2/118).
 
 # Cluster 2
 cluster2 <- subset(us_subset2, km_cluster == "2")
 
 summary(cluster2)
 
-## Late-twenties cluster
-# Cluster 2 is centered around early morning (6 AM), with a median age of 28.
-# Median of 2 occupants, and model year of 2001.
-# Also has the highest markings for drinking and speed related crashes (9.57%, and 14.94%).
-# Has a larger proportion of fixed-object collisions compared to the other clusters.
-# It has a severe injury rate of 25.94% (2,551 / 7,292)
+## Mid-twenties cluster
+# Cluster 2 is centered around afternoon (4 PM), with a median age of 24.
+# Median of 2 occupants, with a model year of 1994.
+# It has a severe injury rate of 18.37% (1,743/9,487).
 
 # Cluster 3
 cluster3 <- subset(us_subset2, km_cluster == "3")
 
 summary(cluster3)
 
-## Elderly cluster
-# Cluster 3 is centered around afternoon (2 PM), with a median age of 61.
-# Median occupants of  1, and a model year of 2001.
-# It has a higher severe injury rate than the rest of the clusters, 27.44%.
+# Early-twenties cluster
+# Cluster 3 is centered around late afternoon/evening (5 PM), with a median age of 23.
+# Median of 2 occupants, and model year of 2004.
+# Mainly collisions against motor vehicles specifically (80.35%).
+# It also has a severe injury rate of 13.88% (1,903/13,715).
 
 # Cluster 4
 cluster4 <- subset(us_subset2, km_cluster == "4")
 
 summary(cluster4)
 
-## Mid-twenties cluster
-# Cluster 4 is centered around afternoon (4 PM), with a median age of 25.
-# Median of 2 occupants, with a model year of 1994.
-# It has a severe injury rate of 18.57%.
+## Late-twenties cluster
+# Cluster 4 is centered around early morning (6 AM), with a median age of 28.
+# Median of 2 occupants, and model year of 2001.
+# Also has the highest markings for drinking and speed related crashes.
+# Has a larger proportion of fixed-object collisions compared to the other clusters.
+# It has a severe injury rate of 25.88% (2,564/9,908)
 
 # Cluster 5
 cluster5 <- subset(us_subset2, km_cluster == "5")
 
 summary(cluster5)
 
-## Middle-aged cluster
-# Cluster 5 is centered around afternoon (2 PM), with a median age of 42.
-# Median of 1 occupant, with a model year of 2013.
-# It has a severe injury rate of 9.84%, the lowest of the main clusters.
+## Elderly cluster
+# Cluster 5 is centered around afternoon (2 PM), with a median age of 61.
+# Median occupants of  1, and a model year of 2001.
+# It has a higher severe injury rate than the rest of the clusters, 27.74%
 
 # Cluster 6
 cluster6 <- subset(us_subset2, km_cluster == "6")
 
 summary(cluster6)
 
-## Bus-related cluster
-# Cluster 6 is centered around afternoon (3 PM), with a median age of 14.
-# Median occupants of 34, with a model year of 2000.
-# Important note: 115 of 118 of the records are buses.
-# It has an injury rate of 1.69%.
+## Middle-aged cluster
+# Cluster 6 is centered around afternoon (2 PM), with a median age of 45.
+# Median of 1 occupant, with a model year of 2013.
+# It has a severe injury rate of 10.33%, the lowest of the main clusters.
 
 ################################
 # Interpretations -------------#
 ################################
 
-## Clusters and their most defining characteristics
-# Cluster 1 has the youngest population, where most crashes take place
-# in the evening.
+# Cluster 1: The bus-related cluster, characterized by extreme
+# occupant counts and a very small sample size.
 
-# Cluster 2 has the late-twenties population, where most crashes take place
-# in the early morning (involving more stationary objects).
+# Cluster 2: The mid-twenties cluster, has older vehicles (median year of 1994).
 
-# Cluster 3 has the elderly population, with the highest severity injury
-# proportion.
+# Cluster 3: Younger-adults, crashes concentrated in late afternoon (5 PM).
 
-# Cluster 4 has the mid-twenties population, with the median of older vehicles.
+# Cluster 4: Late-twenties and early-morning crashes (6 AM).
 
-# Cluster 5 has the middle-aged population, newer vehicles, and the lowest
-# severe injury proportion among the main clusters.
+# Cluster 5: The elderly cluster, highest severe injury proportion 
+# among all six clusters.
 
-# Cluster 6 is the bus-related populations, high occupant counts, and a small
-# cluster.
+# Cluster 6: Middle-aged cluster, newer vehicles, and lowest severe injury
+# proportion among the non-bus clusters.
 
-# The biggest separation comes from the numerical variables.
+# Biggest separation comes from the numerical variables,
+# particualrly age, hour, vehicle, model year, and number of occupants.
 
 ################################
 # Cluster Summary Table -------#
@@ -179,25 +180,27 @@ table(us_subset2$km_cluster)
 
 summary(us_subset2)
 
-# The original data set has a median age of 32.
+# The original dataset has a median age of 32 and a median model year
+# of approximately 2002.
 
-# Cluster 1: the median age is below the overall median in the full dataset,
-# otherwise similar across the board.
+# Cluster 1: Median age of 14, substantially below the overall median.
+# Median occupants of 34, substantially higher than the overall dataset,
+# largely reflecting the bus-related records.
 
-# Cluster 2: the median age is below the overall median,
-# and it's median hour (6 AM) is lower than the overall dataset (3 PM).
+# Cluster 2: Median age of 24, below the overall median.
+# Median model year of 1994, considerably older than the overall dataset.
 
-# Cluster 3: median age is significantly higher than the original dataset.
+# Cluster 3: Median age of 23, below the overall median.
+# Median hour of 17 (5 PM), later than the overall median hour.
 
-# Cluster 4: the median model year (1994) is significantly older 
-# than the overall median model year (2002).
+# Cluster 4: Median age of 28, below the overall median.
+# Median hour of 6 AM, considerably earlier than the overall median hour.
 
-# Cluster 5: the median age is higher than the overall median,
-# and the median model year (2013) is newer than the overall model year (2002).
+# Cluster 5: Median age of 61, substantially above the overall median,
+# making it the elderly cluster.
 
-# Cluster 6: the median occupants (34) is significantly higher than the original
-# dataset. Likely due to the bus records.
-
+# Cluster 6: Median age of 45, above the overall median.
+# Median model year of 2013, newer than the overall median model year.
 
 ################################
 # Injury Rate by Cluster ------#
