@@ -9,6 +9,12 @@ install.packages(
   type = "binary"
 )
 
+install.packages(
+  "xts",
+  repos = "https://cran.r-project.org",
+  type = "binary"
+)
+
 library(zoo)
 library(xts)
 
