@@ -158,7 +158,7 @@ summary(cluster6)
 # proportion among the non-bus clusters.
 
 # Biggest separation comes from the numerical variables,
-# particualrly age, hour, vehicle, model year, and number of occupants.
+# particularly age, hour, vehicle, model year, and number of occupants.
 
 ################################
 # Cluster Summary Table -------#

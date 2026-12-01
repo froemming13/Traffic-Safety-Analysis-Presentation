@@ -29,7 +29,7 @@ The data used in this project come from the `usMVTA` dataset included in the R p
 - Format: R data frame
 - Source: CASdatasets R package repository
 
-The dataset is obtained programmatically through R rather than downloaded manually as a separate file. The project setup script installs the necessary dataset package and loads the `usMVTA` dataset.
+The dataset is obtained programatically through R rather than downloaded manually as a separate file. The project setup script installs the necessary dataset package and loads the `usMVTA` dataset.
 - Warning: code may need to be changed depending on version of R being used.
 
 ## Data Preparation
@@ -40,7 +40,7 @@ The initial dataset is randomly sampled to obtain 50,000 observations using a re
 - Severe injury (1): Fatal Injury or Serious Injury
 - Non-severe injury (0): Minor Injury, Possible Injury, or No Injury
 
-Records with missing outcome values are imputed using the median of the observed bianry outcome.
+Records with missing outcome values are imputed using the median of the observed binary outcome.
 
 Variables that are identifiers, redundant with the response, randomly assigned, confidential, or otherwise unsuitable for the initial analysis are removed. Variables with substantial missingness are also excluded. Remaining missing numerical values are imputed using medians, whereas missing categorical values are assigned an "Unknown" category where applicable.
 
@@ -71,7 +71,7 @@ Main Variables
 | HIT_RUN | factor | An indicator of a hit-and-run. A character string 'Yes', 'No', or 'Unknown'. |
 | BODY_TYP | factor | Classification of the vehicle based on its configuration, shape, size, and doors. A string. |
 | SPEEDREL | factor | Whether the driver's speed was related to the crash. A character string 'Yes', 'No', or 'Unknown'. |
-| HARM_EV | factor | Describes the first injury or damage producting event of the crash. MVT is for motor vehicles in transport. Non-collision includes rollover, fire or explosion, gas inhalation, and more. A character string. |
+| HARM_EV | factor | Describes the first injury or damage producing event of the crash. MVT is for motor vehicles in transport. Non-collision includes rollover, fire or explosion, gas inhalation, and more. A character string. |
 | HOUR | integer | Discrete number denoting the hour of the accident. Ranges from (0, 23). |
 | WEATHER | factor | Weather at the time of the accident. |
 | NUM_VEH | factor | The number of vehicles involved. |
@@ -79,16 +79,76 @@ Main Variables
 | PREV | factor | Summary of the driving record variables, such as previous accidents or DWIs. An integer, '1' if yes, '0' if no. |
 
 ### Methods
-The project compares several classification approaches:
+The project compares several classification approaches.
 
-- Logistic Regression (MLE): A baseline model was used to estimate the relationship betewen predictors and the binary injury-severity outcome. 
-- Lasso Regression: Logistic regression with L1 regularization, using cross-validation.
-- Ridge Regression: Logistic regression with L2 regularization, using cross-validation.
-- Random Forest: Classification model evaluated using out-of-bag error, cross-validation, and test-set ROC/AUC performance.
+#### Logistic Regression (MLE): 
+The logistic regression model estimates the probability of severe injury using a logit link. This allows for an interpretable baseline and as a framework for coefficient and odds-ratio interpretation. 
 
-The predictive modeling workflow uses a reproducible 70% training and 30% testing split with seed 13.
+Model coefficients are exponentiated to obtain odds ratios, allowing effects of selected predictors to be interpreted in terms of changes in the odds of a severe injury. Confidence intervals are also examined to assess the uncertainy associated with estimated coefficients.
 
-Model comparisons include ROC curves, AUC values, and predicted probability comparisons. Logistic regression coefficients are also interpreted through exponentiated coefficients and confidence intervals to assess odds ratios.
+Model development additionally considers incremental variable selection using Bayseian Information Criterion (BIC).
+
+##### Strengths:
+- Interpretable coefficients and odds ratios.
+- Provides a statistical framework for evaluating associations between predictors and injury severity.
+- Computationally efficient and useful as a baseline model.
+
+##### Limitations:
+- Assumes linear relationship between predictors and log-odds of the outcome.
+- May not capture nonlinear relationships.
+- Can be affected by multicollinearity among predictors.
+- Can be affected by overfitting.
+
+#### Lasso Regression
+Lasso regression applies an L1 penalty to logistic regression coefficients. Penalty shrinks coefficient estimates towards zero and can reduce some coefficients to exactly zero to perform variable selection.
+
+The regularization parameter was selected using cross-validation.
+
+##### Strengths:
+- Performs variable selection by shrinking coefficients to zero.
+- Can reduce model complexity.
+
+##### Limitations:
+- Coefficient estimates are affected by the regularization penalty.
+- Variable selection can be unstable when predictors are highly correlated.
+- This sample is narrow, so regularization effects are negligable.
+
+#### Ridge Regression: 
+Ridge regression applies an L2 penalty to logistic regression coefficients. Generally retains all predictors while shrinking coefficient estimates toward zero. This helps reduce the influence of multicollinearity and improve model stability.
+
+The regularization parameter is also selected using cross validation.
+
+##### Strengths:
+- Reduces coefficient magnitudes, resulting in potential improved model stability.
+- Helps address multicollinearity concerns.
+- Retains all predictors in the model.
+
+##### Limitations:
+- Does not generally perform variable selection by elimination.
+- Coefficients are shrunk, so direct interpretation is different from unpenalized logistic regression.
+- Narrow dataset, so regularization is negligable.
+
+#### Random Forest: 
+Random Forest is an ensemble classification method using predictions from multiple decision trees. The final classification was determiend through aggregated predictions across the trees.
+
+This project evaluates Random Forest using out-of-bag error and cross-validation. The number of predictors considered at each split (mtry) is tuned using five-fold cross-validation and ROC AUC. The final model is also evaluated using test-set predictions and ROC/AUC performance. Variable importance is examined using Mean Decrease in Accuracy to identify predictors that contribute to the model's predictive performance, and consequentially used in the MLE logistic regression model.
+
+##### Strengths:
+- Captures nonlinear relationships and patterns.
+- Provides variable importance measure.
+- Combines multiple trees to improve predictive stability.
+
+##### Limitations:
+- Less interpretable than logistic regression.
+- Computationally more intensive.
+- Variable importance does not establish causation or indicate the direction of an association.
+
+#### Model Evaluation
+The predictive modeling workflow uses a reproducible 70% training and 30% testing split with seed 13. The training data was used for model fitting and tuning, while the test data was used to evaluate performance.
+
+The models are compared using Receiver Operation Characteristic (ROC) curves and Area Under the Curve (AUC). AUC measures the ability of a model to discriminate between severe and non-severe injury outcomes across classification thresholds.
+
+The project compares the predictive performance of the unpenalized logistic regression, Lasso, Ridge, and Random Forest models. Predicted probabilities are examined across models, and their correlation is evaluated to explore similarities in model predictions.
 
 #### Unsupervised Clustering
 K-means clustering is used to explore the patterns in the crash records using the following numerical variables:
@@ -99,7 +159,9 @@ K-means clustering is used to explore the patterns in the crash records using th
 - HOUR
 - NUM_VEH
 
-These variables are standardized prior to clustering, and then an elbow plot is used to assess the within-cluster sum of squares across candidate cluster counts, and six clusters are selected for the analysis.
+These variables are standardized prior to clustering to ensure that differences in measurement scales do not disproportionately influence the distance calculations.
+
+An elbow plot is used to examine the within-cluster sum of squares across candidate cluster counts. Six clusters are selected for further analysis.
 
 The resulting clusters are examined using descriptive summaries, median values of selected variables, and severe-injury proportions.
 
@@ -117,13 +179,13 @@ The project includes visualizations of:
 The repository is organized as follows.
 
 ```
-├── Graphics
-├── R Code
-│   ├── CASDataset_Set_Up.R         # Downloading and loading the required package
-│   ├── usMVTA_analysis.R           # Analysis of predictive models
-│   ├── usMVTA_cleaning.R           # Cleaning and sampling the dataset
-│   ├── usMVTA_clustering.R         # K-Means clustering
-│   └── usMVTA_graphics.R           # Graphing for visuals
+├── Graphics                        # Contains the visualizations generated from the analysis.
+├── R Code                          # Contains the scripts for data setup, cleaning, modeling, clustering, and visualization.
+│   ├── CASDataset_Set_Up.R         # Downloading and loading the required package.
+│   ├── usMVTA_analysis.R           # Analysis of predictive models.
+│   ├── usMVTA_cleaning.R           # Cleaning and sampling the dataset.
+│   ├── usMVTA_clustering.R         # K-Means clustering.
+│   └── usMVTA_graphics.R           # Graphing for visuals.
 ├── .gitignore
 ├── README.md
 ```
