@@ -11,7 +11,7 @@ The primary objective is to classify crashes according to whether they resulted 
 
 The analysis evaluated model performance using ROC curves and Area Under the Curve (AUC), examines variable importance, interprets selected logistic regression coefficients through odds ratios and confidence intervals, and explores cluster characteristics and injury proportions.
 
-### Goals
+## Goals
 The goal is to investigate factors associated with severe motor vehicle crash injuries and evaluate the effectiveness of several statistical and machine learning approaches in predicting injury severity.
 
 The project has two primary objectives:
@@ -21,7 +21,7 @@ The project has two primary objectives:
 
 The response variable, `severe_bin`, is treated as a binary classification outcome, detailed further below.
 
-### Data Sources
+## Data Sources
 The data used in this project come from the `usMVTA` dataset included in the R package `CASdatasets`
 
 - Dataset: usMVTA
@@ -33,23 +33,25 @@ The dataset is obtained programatically through R rather than downloaded manuall
 - Warning: code may need to be changed depending on version of R being used.
 
 ## Data Preparation
-Data preparation and cleaning are performed programatically in `usMVTA_cleaning.R`.
+Data preparation and cleaning were performed programatically in `usMVTA_cleaning.R`.
 
-The initial dataset is randomly sampled to obtain 50,000 observations using a reproducible seed of 13. The outcome variable, `severe_bin`, is created to distinguish fatal and serious injuries from minor, possible, or no injuries.
+The initial dataset was randomly sampled to obtain 50,000 observations using a reproducible seed of 13. The outcome variable, `severe_bin`, was created to distinguish fatal and serious injuries from minor, possible, or no injuries.
 
 - Severe injury (1): Fatal Injury or Serious Injury
 - Non-severe injury (0): Minor Injury, Possible Injury, or No Injury
 
-Records with missing outcome values are imputed using the median of the observed binary outcome.
+Records with missing outcome values were imputed using the median of the observed binary outcome.
 
-Variables that are identifiers, redundant with the response, randomly assigned, confidential, or otherwise unsuitable for the initial analysis are removed. Variables with substantial missingness are also excluded. Remaining missing numerical values are imputed using medians, whereas missing categorical values are assigned an "Unknown" category where applicable.
+Variables that are identifiers, redundant with the response, randomly assigned, confidential, or otherwise unsuitable for the initial analysis were removed. Variables with substantial missingness were also excluded. Remaining missing numerical values were imputed using medians, whereas missing categorical values were assigned an "Unknown" category where applicable.
 
-Additional preparation includes consolidating vehicle body type categories and converting selected variables to appropriate factor representations.
+Additional preparation included consolidating vehicle body type categories and converting selected variables to appropriate factor representations.
 
-All data preparation is completed through R code, allowing the process to be reproduced without manual data manipulation.
+All data preparation was completed through R code, allowing the process to be reproduced without manual data manipulation.
 
-### Variables
-There are 49 original variables in the dataset. This project explores 17 of them and the response variable.
+---
+
+## Variables
+There are 49 original variables in the dataset. This project uses 17 predictors in the analysis, and `ST_CASE` kept as an identifier that is not used in the predictive analysis.
 
 Response Variable
 | Variable | Type | Description |
@@ -74,84 +76,85 @@ Main Variables
 | HARM_EV | factor | Describes the first injury or damage producing event of the crash. MVT is for motor vehicles in transport. Non-collision includes rollover, fire or explosion, gas inhalation, and more. A character string. |
 | HOUR | integer | Discrete number denoting the hour of the accident. Ranges from (0, 23). |
 | WEATHER | factor | Weather at the time of the accident. |
-| NUM_VEH | factor | The number of vehicles involved. |
+| NUM_VEH | integer | The number of vehicles involved. |
 | RACE | factor | The race of the individual. A character string that includes 'Unknown'. |
 | PREV | factor | Summary of the driving record variables, such as previous accidents or DWIs. An integer, '1' if yes, '0' if no. |
 
-### Methods
+---
+
+## Methods
 The project compares several classification approaches.
 
-#### Logistic Regression (MLE): 
+### Logistic Regression (MLE): 
 The logistic regression model estimates the probability of severe injury using a logit link. This allows for an interpretable baseline and as a framework for coefficient and odds-ratio interpretation. 
 
 Model coefficients are exponentiated to obtain odds ratios, allowing effects of selected predictors to be interpreted in terms of changes in the odds of a severe injury. Confidence intervals are also examined to assess the uncertainy associated with estimated coefficients.
 
 Model development additionally considers incremental variable selection using Bayseian Information Criterion (BIC).
 
-##### Strengths:
+#### Strengths:
 - Interpretable coefficients and odds ratios.
 - Provides a statistical framework for evaluating associations between predictors and injury severity.
 - Computationally efficient and useful as a baseline model.
 
-##### Limitations:
+#### Limitations:
 - Assumes linear relationship between predictors and log-odds of the outcome.
 - May not capture nonlinear relationships.
 - Can be affected by multicollinearity among predictors.
-- Can be affected by overfitting.
+- Can be affected by overfitting if too many variables are added back into the model.
 
-#### Lasso Regression
+### Lasso Regression
 Lasso regression applies an L1 penalty to logistic regression coefficients. Penalty shrinks coefficient estimates towards zero and can reduce some coefficients to exactly zero to perform variable selection.
 
 The regularization parameter was selected using cross-validation.
 
-##### Strengths:
+#### Strengths:
 - Performs variable selection by shrinking coefficients to zero.
 - Can reduce model complexity.
 
-##### Limitations:
+#### Limitations:
 - Coefficient estimates are affected by the regularization penalty.
 - Variable selection can be unstable when predictors are highly correlated.
-- This sample is narrow, so regularization effects are negligable.
+- This sample width is narrow (17 used variables), so regularization effects are negligable.
 
-#### Ridge Regression: 
+### Ridge Regression: 
 Ridge regression applies an L2 penalty to logistic regression coefficients. Generally retains all predictors while shrinking coefficient estimates toward zero. This helps reduce the influence of multicollinearity and improve model stability.
 
 The regularization parameter is also selected using cross validation.
 
-##### Strengths:
+#### Strengths:
 - Reduces coefficient magnitudes, resulting in potential improved model stability.
 - Helps address multicollinearity concerns.
 - Retains all predictors in the model.
 
-##### Limitations:
+#### Limitations:
 - Does not generally perform variable selection by elimination.
 - Coefficients are shrunk, so direct interpretation is different from unpenalized logistic regression.
-- Narrow dataset, so regularization is negligable.
 
-#### Random Forest: 
+### Random Forest: 
 Random Forest is an ensemble classification method using predictions from multiple decision trees. The final classification was determiend through aggregated predictions across the trees.
 
 This project evaluates Random Forest using out-of-bag error and cross-validation. The number of predictors considered at each split (mtry) is tuned using five-fold cross-validation and ROC AUC. The final model is also evaluated using test-set predictions and ROC/AUC performance. Variable importance is examined using Mean Decrease in Accuracy to identify predictors that contribute to the model's predictive performance, and consequentially used in the MLE logistic regression model.
 
-##### Strengths:
+#### Strengths:
 - Captures nonlinear relationships and patterns.
 - Provides variable importance measure.
 - Combines multiple trees to improve predictive stability.
 
-##### Limitations:
+#### Limitations:
 - Less interpretable than logistic regression.
 - Computationally more intensive.
 - Variable importance does not establish causation or indicate the direction of an association.
 
-#### Model Evaluation
-The predictive modeling workflow uses a reproducible 70% training and 30% testing split with seed 13. The training data was used for model fitting and tuning, while the test data was used to evaluate performance.
+### Model Evaluation
+The predictive modeling workflow used a reproducible 70% training and 30% testing split with seed 13. The training data was used for model fitting and tuning, while the test data was used to evaluate performance.
 
-The models are compared using Receiver Operation Characteristic (ROC) curves and Area Under the Curve (AUC). AUC measures the ability of a model to discriminate between severe and non-severe injury outcomes across classification thresholds.
+The models were compared using Receiver Operating Characteristic (ROC) curves and Area Under the Curve (AUC). AUC measures the ability of a model to discriminate between severe and non-severe injury outcomes across classification thresholds.
 
-The project compares the predictive performance of the unpenalized logistic regression, Lasso, Ridge, and Random Forest models. Predicted probabilities are examined across models, and their correlation is evaluated to explore similarities in model predictions.
+The project compared the predictive performance of the unpenalized logistic regression, Lasso, Ridge, and Random Forest models. Predicted probabilities are examined across models, and their correlation was evaluated to explore similarities in model predictions.
 
-#### Unsupervised Clustering
-K-means clustering is used to explore the patterns in the crash records using the following numerical variables:
+### Unsupervised Clustering
+K-means clustering was used to explore the patterns in the crash records using the following numerical variables:
 
 - AGE
 - NUMOCCS
@@ -159,13 +162,13 @@ K-means clustering is used to explore the patterns in the crash records using th
 - HOUR
 - NUM_VEH
 
-These variables are standardized prior to clustering to ensure that differences in measurement scales do not disproportionately influence the distance calculations.
+These variables were standardized prior to clustering to ensure that differences in measurement scales did not disproportionately influence the distance calculations.
 
-An elbow plot is used to examine the within-cluster sum of squares across candidate cluster counts. Six clusters are selected for further analysis.
+An elbow plot was used to examine the within-cluster sum of squares across candidate cluster counts. Six clusters were selected for further analysis.
 
-The resulting clusters are examined using descriptive summaries, median values of selected variables, and severe-injury proportions.
+The resulting clusters were examined using descriptive summaries, median values of selected variables, and severe-injury proportions.
 
-#### Visualization
+## Visualization
 The project includes visualizations of:
 
 - Random Forest variable importance
@@ -175,7 +178,9 @@ The project includes visualizations of:
 - ROC curve comparisons across the predictive models
 - K-means cluster characteristics
 
-### Repository Structure
+---
+
+## Repository Structure
 The repository is organized as follows.
 
 ```
@@ -189,8 +194,9 @@ The repository is organized as follows.
 ├── .gitignore
 ├── README.md
 ```
+---
 
-### Installation and Requirements
+## Installation and Requirements
 This project is conducted in R and is intended to be run in RStudio.
 
 Required packages include:
@@ -214,7 +220,9 @@ The setup script installs the dataset package and initial supporting packages. E
 
 Additional packages may be installed from CRAN as necessary, such as `xts` in the case of loading `CASdatasets` if the version of R requires it.
 
-### Reproducing the Analysis
+---
+
+## Reproducing the Analysis
 The scripts in this repository are designed to run within a shared R workspace. Each script builds on objects and data created in previous scripts. Therefore, the scripts must be executed sequentially within the same R session rather than independently.
 
 Run the scripts in the following order:
@@ -227,5 +235,12 @@ Run the scripts in the following order:
 
 If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
 
-### Results and Limitations
-insert methods here
+---
+
+## Results and Limitations
+
+### Predictive Model Performance
+
+### Exploratory Clustering Findings
+
+### Limitations
