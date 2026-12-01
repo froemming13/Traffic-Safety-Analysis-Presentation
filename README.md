@@ -216,9 +216,30 @@ Required packages include:
 
 The project also uses the `scales` package through its namespace for graphical formatting.
 
-The setup script installs the dataset package and initial supporting packages. Each file may have additional packages used specifically for that file, all of which listed above.
+The packages listed above are used throughout the project scripts. The setup script installs the dataset package and initial dependencies, while additional packages can be installed as needed.
 
 Additional packages may be installed from CRAN as necessary, such as `xts` in the case of loading `CASdatasets` if the version of R requires it.
+
+This is the code for installing direct packages, however different versions of R can require different loading techniques.
+
+```
+install.packages(c(
+  "zoo",
+  "xts",
+  "tidyverse",
+  "pROC",
+  "randomForest",
+  "tidymodels",
+  "glmnet",
+  "forcats",
+  "rpart",
+  "rpart.plot",
+  "reshape2",
+  "RColorBrewer",
+  "scales"
+))
+
+```
 
 ---
 
