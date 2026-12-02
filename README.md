@@ -1,26 +1,30 @@
 # US Motor Vehicle Traffic Accident (usMVTA) Analysis
 
-The work was developed as a final project for Drake University, academic year 2026-2027.
+**Author:** Mikayla Froemming  
+**Course:** STAT 172  
+**Semester:** Fall 2026
+
+This work was developed as a final project for Drake University, academic year 2026-2027.
 
 ---
 
-## Project Overview
-This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes.
+# Project Overview
+This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations, the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. Logistic regression, Lasso and Ridge regularization, and Random Forest models are used to evaluate predictive performance. Additionally, K-means clustering is used to identify groups of crash records based on selected numerical characteristics.
 
-The primary objective is to classify crashes according to whether they resulted in a fatal or serious injury and examine how crash characteristics relate to injury severity. Logistic regression, Lasso and Ridge regularization, and Random Forest models are used to evaluate predictive performance. Additionally, K-means clustering is used to identify groups of crash records based on selected numerical characteristics.
+## Research Question
+Which motor vehicle crash and individual characteristics are associated with severe injury outcomes, and how effectively can statistical and machine learning models distinguish between severe and non-severe injury outcomes?
 
-The analysis evaluated model performance using ROC curves and Area Under the Curve (AUC), examines variable importance, interprets selected logistic regression coefficients through odds ratios and confidence intervals, and explores cluster characteristics and injury proportions.
+Additionally, can K-means clustering identify meaningful groups of observations with different characteristics and severe-injury proportions?
 
-## Goals
-The goal is to investigate factors associated with severe motor vehicle crash injuries and evaluate the effectiveness of several statistical and machine learning approaches in predicting injury severity.
+## Motivation
+Understanding the characteristics associated with severe motor vehicle injuries can help identify patterns in crash data and improve the interpretation of factors associated with injury severity. Comparing statistical and machine learning approaches also provides insight into tradeoffs between predictive performance and model interpretability.
 
-The project has two primary objectives:
+## Summary of Findings
+Random Forest achieved the highest test-set AUC (0.8439) followed closely by Lasso (0.8375), logistic regression (0.8371), and Ridge (0.8366). The relatively small differences in AUC indicate that the more complex Random Forest model provided a modest improvement in discrimination over logistic regression-based approaches.
 
-1. **Predictive Analysis**: Evaluate and compare logistic regression, Lasso, Ridge, and Random Forest models in classifying crash records according to injury severity.
-2. **Exploratory Analysis**: Identify patterns and characteristics among crash records through K-means clustering and examine differences in severe-injury proportions across clusters.
+The K-means analysis identified six clusters with differing crash-record characteristics and severe-injury proportions. These clusters provide an additional exploratory perspective on patterns within the dataset.
 
-The response variable, `severe_bin`, is treated as a binary classification outcome, detailed further below.
-
+# Data
 ## Data Sources
 The data used in this project come from the `usMVTA` dataset included in the R package `CASdatasets`
 
@@ -81,6 +85,104 @@ Main Variables
 | PREV | factor | Summary of the driving record variables, such as previous accidents or DWIs. An integer, '1' if yes, '0' if no. |
 
 ---
+
+# Repository Structure
+The repository is organized as follows.
+
+```text
+├── Graphics                        # Contains the visualizations generated from the analysis.
+├── R Code                          # Contains the scripts for data setup, cleaning, modeling, clustering, and visualization.
+│   ├── CASDataset_Set_Up.R         # Downloading and loading the required package.
+│   ├── usMVTA_analysis.R           # Analysis of predictive models.
+│   ├── usMVTA_cleaning.R           # Cleaning and sampling the dataset.
+│   ├── usMVTA_clustering.R         # K-Means clustering.
+│   └── usMVTA_graphics.R           # Graphing for visuals.
+├── .gitignore
+├── README.md
+```
+
+## Key Files
+### R Code/
+Contains the R scripts used to load, prepare, analyze, and visualize the dataset.
+
+- CASDataset_Set_Up.R: Installs and loads the required dataset package and supporting packages, and loads the usMVTA dataset.
+- usMVTA_cleaning.R: Randomly samples 50,000 observations, creates the binary response variable, handles missing data, removes unsuitable variables, and prepares the cleaned analysis dataset.
+- usMVTA_analysis.R: Performs logistic regression, Lasso, Ridge, and Random Forest modeling. Includes model tuning, evaluation, coefficient interpretation, and ROC/AUC comparisons.
+- usMVTA_clustering.R: Performs K-means clustering using selected standardized numerical variables and examines the characteristics of the resulting clusters.
+- usMVTA_graphics.R: Generates visualizations of model performance, variable importance, injury severity patterns, and cluster characteristics.
+
+### Graphics/
+Contains the visual outputs generated by the analysis scripts, including model comparisons, variable importance plots, injury severity visualizations, and clustering graphs.
+
+---
+
+# Software Requirements
+## Software
+
+- Programming Language: R
+- Development Environment: RStudio / Visual Studio Code
+- R Version: RStudio 2026.09.0+174 "Autumn Hawkbit" Release
+
+
+## Installation and Requirements
+This project uses the following R packages:
+
+```r
+library(CASdatasets)
+library(zoo)
+library(xts)
+library(tidyverse)
+library(pROC)
+library(randomForest)
+library(tidymodels)
+library(glmnet)
+library(forcats)
+library(rpart)
+library(rpart.plot)
+library(reshape2)
+library(RColorBrewer)
+```
+
+The project also uses the `scales` package through its namespace for graphical formatting.
+
+The packages listed above are used throughout the project scripts. The setup script installs the dataset package and initial dependencies, while additional packages can be installed as needed.
+
+Additional packages may be installed from CRAN as necessary, such as `xts` in the case of loading `CASdatasets` if the version of R requires it.
+
+This is the code for installing direct packages, however different versions of R can require different loading techniques.
+
+```r
+install.packages(c(
+  "zoo",
+  "xts",
+  "tidyverse",
+  "pROC",
+  "randomForest",
+  "tidymodels",
+  "glmnet",
+  "forcats",
+  "rpart",
+  "rpart.plot",
+  "reshape2",
+  "RColorBrewer",
+  "scales"
+))
+
+```
+---
+
+# Reproducing the Analysis
+The scripts in this repository are designed to run within a shared R workspace. Each script builds on objects and data created in previous scripts. Therefore, the scripts must be executed sequentially within the same R session rather than independently.
+
+Run the scripts in the following order:
+
+1. CASDataset_Set_Up.R - installs and loads required packages and the dataset.
+2. usMVTA_cleaning.R - samples, cleans, and prepares the dataset.
+3. usMVTA_analysis.R - performs predictive modeling and model evaluation.
+4. usMVTA_clustering.R - performs K-means clustering and analysis.
+5. usMVTA_graphics.R - generates visualizations from modeling and clustering results.
+
+If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
 
 ## Methods
 The project compares several classification approaches.
@@ -168,6 +270,17 @@ An elbow plot was used to examine the within-cluster sum of squares across candi
 
 The resulting clusters were examined using descriptive summaries, median values of selected variables, and severe-injury proportions.
 
+---
+
+# Results
+## Key Findings
+### Predictive Model Performance
+The four predictive models demonstrated relatively similar discrimination performance, as measured by test-set ROC AUC.
+
+### Exploratory Clustering Findings
+
+### Limitations
+
 ## Visualization
 The project includes visualizations of:
 
@@ -179,89 +292,3 @@ The project includes visualizations of:
 - K-means cluster characteristics
 
 ---
-
-## Repository Structure
-The repository is organized as follows.
-
-```
-├── Graphics                        # Contains the visualizations generated from the analysis.
-├── R Code                          # Contains the scripts for data setup, cleaning, modeling, clustering, and visualization.
-│   ├── CASDataset_Set_Up.R         # Downloading and loading the required package.
-│   ├── usMVTA_analysis.R           # Analysis of predictive models.
-│   ├── usMVTA_cleaning.R           # Cleaning and sampling the dataset.
-│   ├── usMVTA_clustering.R         # K-Means clustering.
-│   └── usMVTA_graphics.R           # Graphing for visuals.
-├── .gitignore
-├── README.md
-```
----
-
-## Installation and Requirements
-This project is conducted in R and is intended to be run in RStudio.
-
-Required packages include:
-- CASdatasets
-- zoo
-- xts
-- tidyverse
-- pROC
-- randomForest
-- tidymodels
-- glmnet
-- forcats
-- rpart
-- rpart.plot
-- reshape2
-- RColorBrewer
-
-The project also uses the `scales` package through its namespace for graphical formatting.
-
-The packages listed above are used throughout the project scripts. The setup script installs the dataset package and initial dependencies, while additional packages can be installed as needed.
-
-Additional packages may be installed from CRAN as necessary, such as `xts` in the case of loading `CASdatasets` if the version of R requires it.
-
-This is the code for installing direct packages, however different versions of R can require different loading techniques.
-
-```
-install.packages(c(
-  "zoo",
-  "xts",
-  "tidyverse",
-  "pROC",
-  "randomForest",
-  "tidymodels",
-  "glmnet",
-  "forcats",
-  "rpart",
-  "rpart.plot",
-  "reshape2",
-  "RColorBrewer",
-  "scales"
-))
-
-```
-
----
-
-## Reproducing the Analysis
-The scripts in this repository are designed to run within a shared R workspace. Each script builds on objects and data created in previous scripts. Therefore, the scripts must be executed sequentially within the same R session rather than independently.
-
-Run the scripts in the following order:
-
-1. CASDataset_Set_Up.R - installs and loads required packages and the dataset.
-2. usMVTA_cleaning.R - samples, cleans, and prepares the dataset.
-3. usMVTA_analysis.R - performs predictive modeling and model evaluation.
-4. usMVTA_clustering.R - performs K-means clustering and analysis.
-5. usMVTA_graphics.R - generates visualizations from modeling and clustering results.
-
-If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
-
----
-
-## Results and Limitations
-
-### Predictive Model Performance
-
-### Exploratory Clustering Findings
-
-### Limitations
