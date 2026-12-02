@@ -114,6 +114,15 @@ pi_star
 test.df$forest_pred <- as.factor(ifelse(pi_hat > pi_star, "1", "0"))
 test.df
 
+# Compare actual and predicted values
+table(test.df$severe_bin, test.df$forest_pred)
+
+# The model correctly classified 9,454 non-severe crashes (true negatives)
+# and 2,200 severe crashes (true positives).
+# It incorrectly classified 2,656 non-severe crashes as severe (false positives)
+# and 690 severe crashes as non-severe (false negatives).
+
+# The model achieved an overall accuracy of 77.7%.
 
 ################################
 # Interpretations -------------#
@@ -348,6 +357,61 @@ cor(test.df.preds$mle_pred, test.df.preds$ridge_pred)
 # Ridge and Lasso are 99.71% correlated.
 cor(test.df.preds$ridge_pred, test.df.preds$lasso_pred)
 
+# MLE ROC Curve and Classification
+mle_roc <- roc(response = test.df.preds$severe_bin,
+                 predictor = test.df.preds$mle_pred,
+                 levels = c("0", "1"))
+
+plot(mle_roc, print.thres = TRUE, print.auc = TRUE)
+
+# Find the best threshold
+mle_pi_star <- coords(mle_roc, "best", ret = "threshold")$threshold[1]
+mle_pi_star
+
+# Create predicted classifications using the threshold
+test.df.preds$mle_prediction <- as.factor(
+  ifelse(test.df.preds$mle_pred > mle_pi_star, "1", "0")
+)
+
+table(test.df.preds$severe_bin, test.df.preds$mle_prediction)
+
+# Lasso ROC Curve and Classification
+lasso_roc <- roc(response = test.df.preds$severe_bin,
+               predictor = test.df.preds$lasso_pred,
+               levels = c("0", "1"))
+
+plot(lasso_roc, print.thres = TRUE, print.auc = TRUE)
+
+# Find the best threshold
+lasso_pi_star <- coords(lasso_roc, "best", ret = "threshold")$threshold[1]
+lasso_pi_star
+
+# Create predicted classifications using the threshold
+test.df.preds$lasso_prediction <- as.factor(
+  ifelse(test.df.preds$lasso_pred > lasso_pi_star, "1", "0")
+)
+
+table(test.df.preds$severe_bin, test.df.preds$lasso_prediction)
+
+
+# Ridge ROC Curve and Classification
+ridge_roc <- roc(response = test.df.preds$severe_bin,
+                 predictor = test.df.preds$ridge_pred,
+                 levels = c("0", "1"))
+
+plot(ridge_roc, print.thres = TRUE, print.auc = TRUE)
+
+# Find the best threshold
+ridge_pi_star <- coords(ridge_roc, "best", ret = "threshold")$threshold[1]
+ridge_pi_star
+
+# Create predicted classifications using the threshold
+test.df.preds$ridge_prediction <- as.factor(
+  ifelse(test.df.preds$ridge_pred > ridge_pi_star, "1", "0")
+)
+
+table(test.df.preds$severe_bin, test.df.preds$ridge_prediction)
+
 ################################
 # Model Comparison ------------#
 ################################
@@ -403,3 +467,43 @@ auc(lasso_roc) # 0.8375
 auc(ridge_roc) # 0.8366
 auc(rocCurve) # 0.8439
 
+# (3). Specificity and Sensitivity
+
+## Random Forest
+# The model correctly classified 9,454 non-severe crashes (true negatives)
+# and 2,200 severe crashes (true positives).
+# It incorrectly classified 2,656 non-severe crashes as severe (false positives)
+# and 690 severe crashes as non-severe (false negatives).
+
+# The model achieved an overall accuracy of 77.7%.
+# Its sensitivity was 76.1%, meaning it correctly identified 76.1% of
+# crashes that actually resulted in severe injuries or fatalities.
+# Its specificity was 78.1%, meaning it correctly identified 78.1% of
+# crashes that did not result in severe injuries or fatalities.
+
+## Logistic Regression (MLE)
+# The model correctly classified 9,231 non-severe crashes (true negatives)
+# and 2,194 severe crashes (true positives).
+# It incorrectly classified 2,879 non-severe crashes as severe (false positives)
+# and 696 severe crashes as non-severe (false negatives).
+
+# The model achieved an overall accuracy of 76.2%.
+# Its sensitivity was 75.9% and its specificity was 76.2%.
+
+## Lasso
+# The model correctly classified 9,302 non-severe crashes (true negatives)
+# and 2,180 severe crashes (true positives).
+# It incorrectly classified 2,808 non-severe crashes as severe (false positives)
+# and 710 severe crashes as non-severe (false negatives).
+
+# The model achieved an overall accuracy of 76.5%.
+# Its sensitivity was 75.4% and its specificity was 76.8%.
+
+## Ridge
+# The model correctly classified 9,218 non-severe crashes (true negatives)
+# and 2,200 severe crashes (true positives).
+# It incorrectly classified 2,892 non-severe crashes as severe (false positives)
+# and 690 severe crashes as non-severe (false negatives).
+
+# The model achieved an overall accuracy of 76.1%.
+# Its sensitivity was 76.1% and its specificity was 76.1%.
