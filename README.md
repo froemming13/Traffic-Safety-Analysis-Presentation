@@ -184,6 +184,8 @@ Run the scripts in the following order:
 
 If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
 
+Runtime: Can take between 30 minutes to an hour.
+
 ## Methods
 The project compares several classification approaches.
 
@@ -277,18 +279,42 @@ The resulting clusters were examined using descriptive summaries, median values 
 ### Predictive Model Performance
 The four predictive models demonstrated relatively similar discrimination performance, as measured by test-set ROC AUC.
 
+| Model | Test-set AUC |
+|-------|--------------|
+| Logistic Regression (MLE) | 0.8371 |
+| Lasso | 0.8375 |
+| Ridge | 0.8366 |
+| Random Forest | 0.8439 |
+
+Random Forest achieved the highest AUC of 0.8439, followed by Lasso (0.8375), logistic regression (0.8371), and Ridge (0.8366).
+
+Although Random Forest achieved the highest AUC, the differences are relatively small. This suggests that the more flexible approach provided a small improvement in discrimination compared with the logistic regression-based model.
+
 ### Exploratory Clustering Findings
+The K-means analysis identified six clusters based on age, number of occupants, vehicle model year, hour of the accident, and number of vehicles involved.
 
-### Limitations
+The clusters were examined using descriptive summaries and severe-injury proportions to explore differences in crash-record characteristics and injury outcomes.
 
-## Visualization
-The project includes visualizations of:
+### Recommendation
+Based on the model comparison, Random Forest provides the strongest overall discrimination performance among the four evaluated approaches. However, its improvement over the logistic regression-based models is relatively modest.
 
-- Random Forest variable importance
-- Injury severity distributions across selected categorical variables
-- Severe-injury proportions across age groups and hours of the day
-- Severe-injury proportions across K-means clusters
-- ROC curve comparisons across the predictive models
-- K-means cluster characteristics
+For predictive purposes, Random Forest is a reasonable choice based on its higher test-set AUC. Logistic regression remains valuable when interpretability and examination of odds ratios are priorities.
+
+The clustering results provide an additional exploratory tool for understanding differences among groups of crash records. These findings should be interpreted as descriptive patterns, rather than evidence of causal relationships.
+
+## Limitations
+Several limitations should be considered when interpreting the results.
+
+- Sampling: The analysis uses a randomly selected sample of 50,000 observations rather than the entire dataset. This could limit how well the findings represent the dataset as a whole.
+- Missing Data: Missing outcome and predictor values are handled through imputation and categorical recoding. These procedures may introduce uncertainty or affect model estimates.
+- Outcome Imputation: Missing binary outcome values are imputed using the median of the observed outcome. This assumes that the imputed values reasonable represent the missing observations.
+- Class Imbalance: The distribution of severe and non-severe injury outcomes may influence model performance and the interpretation of classification results.
+- Model Assumptions: Logistic regression assumes a linear relationship between continuous predictors and the log-odds of the outcome unless other specifications are included.
+- Predictive Interpretation: Model coefficients, variable importance, and predictive performance do not establish causal relationships between crash characteristics and injury severity.
+- Clustering: K-means is sensitive to variable selection, standardization, and the chosen number of clusters. The resulting groups represent exploratory patterns rather than objectively defined crash categories.
 
 ---
+
+## Contact Information
+**Name:** Mikayla Froemming
+**Email:** mikayla.froemming@drake.edu
