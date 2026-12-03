@@ -9,23 +9,27 @@ This work was developed as a final project for Drake University, academic year 2
 ---
 
 # Project Overview
-This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations, the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. Logistic regression, Lasso and Ridge regularization, and Random Forest models are used to evaluate predictive performance. Additionally, K-means clustering is used to identify groups of crash records based on selected numerical characteristics.
+This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations, the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. 
+
+The goal is to provide the agency with evidence that can help it understand injury severity patterns, identify populations and circumstances warranting further investigation, and evaluate how statistical models could support traffic safety planning.
 
 ## Intended Client
 The intended client for this project is a state or regional traffic safety planning agency responsible for analyzing motor vehicle crashes.
 
-The agency is interested in understanding which crash and individual characteristics are associated with severe injuries. It also wants to evaluate whether crash-record information can hekp distinguish severe crashes from less severe ones, as well as identify groups of crashes with different characteristics.
+The agency is interested in understanding which crash and individual characteristics are associated with severe injuries. It also wants to evaluate whether crash-record information can help distinguish severe crashes from less severe ones, as well as identify groups of crashes with different characteristics.
 
 The goal of this analysis is to provide evidence that can help the agency better understand injury severity patterns, evaluate areas for further investigation, and support informed traffic safety planning.
 
 ## Research Question
-How can traffic safety agencies use crash and individual characteristics to better understand which crashes are associated with severe injuries or fatalities, identify patterns in crash records, and support decisions about where to focus traffic safety resources?
+How can a traffic safety agency use individual and crash-record characteristics to identify patterns associated with severe injuries, evaluate the ability to classify injury severity, and determine which areas may warrant additional traffic safety attention?
 
 ## Motivation
 Understanding the characteristics associated with severe motor vehicle injuries can help identify patterns in crash data and improve the interpretation of factors associated with injury severity. Comparing statistical and machine learning approaches also provides insight into tradeoffs between predictive performance and model interpretability.
 
 ## Summary of Findings
 Random Forest achieved the highest test-set AUC (0.8439) followed closely by Lasso (0.8375), logistic regression (0.8371), and Ridge (0.8366). The relatively small differences in AUC indicate that the more complex Random Forest model provided a modest improvement in discrimination over logistic regression-based approaches.
+
+The descriptive analysis identified higher odds of severe injury associated with alcohol involvement, drug involvement, and motorcycle observations. The clustering analysis also identified groups with notably different severe injury proportions, particularly the older-individual group (27.74%) and early-morning group (25.88%). Together, these findings give the agency several areas to investigate when evaluating traffic safety initiatives.
 
 The K-means analysis identified six clusters with differing crash-record characteristics and severe-injury proportions. These clusters provide an additional exploratory perspective on patterns within the dataset.
 
@@ -38,11 +42,11 @@ The data used in this project come from the `usMVTA` dataset included in the R p
 - Format: R data frame
 - Source: CASdatasets R package repository
 
-The dataset is obtained programatically through R rather than downloaded manually as a separate file. The project setup script installs the necessary dataset package and loads the `usMVTA` dataset.
+The dataset is obtained programmatically through R rather than downloaded manually as a separate file. The project setup script installs the necessary dataset package and loads the `usMVTA` dataset.
 - Warning: code may need to be changed depending on version of R being used.
 
 ## Data Preparation
-Data preparation and cleaning were performed programatically in `usMVTA_cleaning.R`.
+Data preparation and cleaning were performed programmatically in `usMVTA_cleaning.R`.
 
 The initial dataset was randomly sampled to obtain 50,000 observations using a reproducible seed of 13. The outcome variable, `severe_bin`, was created to distinguish fatal and serious injuries from minor, possible, or no injuries.
 
@@ -60,7 +64,7 @@ All data preparation was completed through R code, allowing the process to be re
 ---
 
 ## Variables
-There are 49 original variables in the dataset. This project uses 17 predictors in the analysis, and `ST_CASE` kept as an identifier that is not used in the predictive analysis.
+There are 49 original variables in the dataset. This project uses 17 predictors in the analysis, and `ST_CASE` is kept as an identifier that is not used in the predictive analysis.
 
 Response Variable
 | Variable | Type | Description |
@@ -71,7 +75,7 @@ Main Variables
 | Variable | Type | Description |
 |----------|------|-------------|
 | ST_CASE | numeric | Unique case number assigned to each crash. *not used in prediction. |
-| AGE | integer | Discrete age categories. People aged 97 or older are coded as 97. (0,97) |
+| AGE | integer | Age in years; individuals aged 97 or older are coded as 97. (0,97) |
 | GENDER | factor | A character string either 'Female', 'Male', or 'Unknown'. |
 | YEAR | integer | Records the year in which the crash occurred. |
 | PER_TYP | factor | Role of the individual, a character string such as 'Passenger' or 'Driver'. |
@@ -87,7 +91,7 @@ Main Variables
 | WEATHER | factor | Weather at the time of the accident. |
 | NUM_VEH | integer | The number of vehicles involved. |
 | RACE | factor | The race of the individual. A character string that includes 'Unknown'. |
-| PREV | factor | Summary of the driving record variables, such as previous accidents or DWIs. An integer, '1' if yes, '0' if no. |
+| PREV | factor | Summary of the driving record variables, such as previous accidents or DWIs. '1' if yes, '0' if no. |
 
 ---
 
@@ -133,8 +137,8 @@ Contains the visual outputs generated by the analysis scripts, including model c
 ## Software
 
 - Programming Language: R
-- Development Environment: RStudio / Visual Studio Code
-- R Version: RStudio 2026.09.0+174 "Autumn Hawkbit" Release
+- Development Environment: RStudio 2026.09.0+174 / Visual Studio Code
+- R Version: 4.6.1
 
 ## Installation and Requirements
 This project uses the following R packages:
@@ -152,10 +156,9 @@ library(forcats)
 library(rpart)
 library(rpart.plot)
 library(reshape2)
+library(scales)
 library(RColorBrewer)
 ```
-
-The project also uses the `scales` package through its namespace for graphical formatting.
 
 The packages listed above are used throughout the project scripts. The setup script installs the dataset package and initial dependencies, while additional packages can be installed as needed.
 
@@ -176,8 +179,8 @@ install.packages(c(
   "rpart",
   "rpart.plot",
   "reshape2",
-  "RColorBrewer",
-  "scales"
+  "scales",
+  "RColorBrewer"
 ))
 
 ```
@@ -196,7 +199,7 @@ Run the scripts in the following order:
 
 If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
 
-Runtime: Can take between 30 minutes to an hour.
+Expected Runtime: Can take between 30 minutes to an hour.
 
 ## Methods
 The project compares several classification approaches.
@@ -204,9 +207,9 @@ The project compares several classification approaches.
 ### Logistic Regression (MLE): 
 The logistic regression model estimates the probability of severe injury using a logit link. This allows for an interpretable baseline and as a framework for coefficient and odds-ratio interpretation. 
 
-Model coefficients are exponentiated to obtain odds ratios, allowing effects of selected predictors to be interpreted in terms of changes in the odds of a severe injury. Confidence intervals are also examined to assess the uncertainy associated with estimated coefficients.
+Model coefficients are exponentiated to obtain odds ratios, allowing effects of selected predictors to be interpreted in terms of changes in the odds of a severe injury. Confidence intervals are also examined to assess the uncertainty associated with estimated coefficients.
 
-Model development additionally considers incremental variable selection using Bayseian Information Criterion (BIC).
+Model development additionally considers incremental variable selection using Bayesian Information Criterion (BIC).
 
 #### Strengths:
 - Interpretable coefficients and odds ratios.
@@ -231,7 +234,7 @@ The regularization parameter was selected using cross-validation.
 #### Limitations:
 - Coefficient estimates are affected by the regularization penalty.
 - Variable selection can be unstable when predictors are highly correlated.
-- This sample width is narrow (17 used variables), so regularization effects are negligable.
+- Regularization can shrink coefficients and may make interpretation less straightforward.
 
 ### Ridge Regression: 
 Ridge regression applies an L2 penalty to logistic regression coefficients. Generally retains all predictors while shrinking coefficient estimates toward zero. This helps reduce the influence of multicollinearity and improve model stability.
@@ -248,9 +251,9 @@ The regularization parameter is also selected using cross validation.
 - Coefficients are shrunk, so direct interpretation is different from unpenalized logistic regression.
 
 ### Random Forest: 
-Random Forest is an ensemble classification method using predictions from multiple decision trees. The final classification was determiend through aggregated predictions across the trees.
+Random Forest is an ensemble classification method using predictions from multiple decision trees. The final classification was determined through aggregated predictions across the trees.
 
-This project evaluates Random Forest using out-of-bag error and cross-validation. The number of predictors considered at each split (mtry) is tuned using five-fold cross-validation and ROC AUC. The final model is also evaluated using test-set predictions and ROC/AUC performance. Variable importance is examined using Mean Decrease in Accuracy to identify predictors that contribute to the model's predictive performance, and consequentially used in the MLE logistic regression model.
+This project evaluates Random Forest using out-of-bag error and cross-validation. The number of predictors considered at each split (mtry) is tuned using five-fold cross-validation and ROC AUC. The final model is also evaluated using test-set predictions and ROC/AUC performance. Variable importance is examined using Mean Decrease in Accuracy to identify predictors that contribute to the model's predictive performance, and subsequently used in the MLE logistic regression model.
 
 #### Strengths:
 - Captures nonlinear relationships and patterns.
@@ -350,9 +353,9 @@ Compared with their respective reference categories:
 - Collisions with motor vehicles were associated with approximately 70% to 75% lower odds of a severe injury outcome, and between 83% to 87%  lower if the collision was with an object that was not fixed in place compared to collisions with fixed object.
 - Light trucks were associated with 42 to 60% lower odds compared to 2-3 door hatchbacks.
 - Medium/heavy trucks were associated with approximately 81% to 90% lower odds compared to 2-3 door hatchbacks.
-- Buses and other automobiles also had lower estimated odds of severe injury outcome compared to compared to 2-3 door hatchbacks.
+- Buses and other automobiles also had lower estimated odds of severe injury outcome compared to 2-3 door hatchbacks.
 
-These comparisons show that injury severity varies across the type of harmful event and vehicles represented in the data. This can be usesd to examine how injury patterns differ across vehicle and collision categories. However, lower estimated odds should not be interpreted as proof that a certain vehicle or collision is inherently safer.
+These comparisons show that injury severity varies across the type of harmful event and vehicles represented in the data. This can be used to examine how injury patterns differ across vehicle and collision categories. However, lower estimated odds should not be interpreted as proof that a certain vehicle or collision is inherently safer.
 
 5. Time and vehicle model year show smaller but significant results.
 - Each additional hour was associated with between 1.3% to 2.1% lower odds of a severe injury outcome.
@@ -361,16 +364,18 @@ These comparisons show that injury severity varies across the type of harmful ev
 This suggests that the timing of an observation and the age of the vehicle may provide additional information when examining injury severity. The agency could explore whether particular time periods or older vehicle groups warrant closer investigation. These associations should be considered alongside other factors rather than used as stand-alone indicators of risk.
 
 6. Certain demographic categories require careful interpretation.
-The White category had between 32% and 81% higher odds of a severe injury outcome than the reference race category (Asian). The confidence intervals for the Black and Hispanic categories included 1, so there was not sufficient evidence of an association for those categories at the 5% significance level.
+- Black observations had approximately 1.047 to 1.46 times the odds of a severe injury outcome than the reference category (Asian).
+- Hispanic observations had 1.121 to 1.561 times the odds of a severe injury compared to the reference category (Asian).
+- White observations had between 1.325 to 1.805 times the odds of a severe injury compared to the reference category (Asian).
 
-These results should not be interpreted as evidence that race causes differences in injury severity, rather, they indicate that the agency must be cautious when interpreting demographic patterns. This predictor should not be used to draw conclusions or make policy decisions, but rather for clustering to better understand their policy groups.
+Although these associations were statistically significant, they should not be interpreted as evidence that race causes differences in injury severity. The agency should consider differences in exposure, data quality, roadway conditions, and other broader factors before drawing conclusions. Race should not be used as a stand-alone basis for targeting or allocating traffic safety resources.
 
 ### Exploratory Clustering Findings
 K-means clustering was used to identify groups of motor vehicle accident observations with similar characteristics. Five numerical variables were included: age, number of occupants, vehicle model year, hour of the day, and number of vehicles. These were all standardized prior to clustering so the differences in measurement scales would not disproportionately influence the results.
 
 The elbow method was used to compare solutions containing between 2 and 15 clusters. Six clusters were selected because the elbow plot suggested diminishing improvements beyond this point.
 
-After identifying the six groups, their characteristics and severe injury proportions were compared. Severe injury status was not used to create the clusters, allowing for more free range in examining whether groups formed from other characteristics changed their injury outcomes.
+After identifying the six groups, their characteristics and severe injury proportions were compared. Severe injury status was not used to create the clusters, allowing for more flexibility in examining whether groups formed from other characteristics changed their injury outcomes.
 
 #### Cluster Characteristics and Injury Outcomes
 
@@ -412,7 +417,7 @@ Several limitations should be considered when interpreting the results.
 
 - Sampling: The analysis uses a randomly selected sample of 50,000 observations rather than the entire dataset. This could limit how well the findings represent the dataset as a whole.
 - Missing Data: Missing outcome and predictor values are handled through imputation and categorical recoding. These procedures may introduce uncertainty or affect model estimates.
-- Outcome Imputation: Missing binary outcome values are imputed using the median of the observed outcome. This assumes that the imputed values reasonable represent the missing observations.
+- Outcome Imputation: Missing binary outcome values are imputed using the median of the observed outcome. This assumes that the imputed values reasonably represent the missing observations.
 - Class Imbalance: The distribution of severe and non-severe injury outcomes may influence model performance and the interpretation of classification results.
 - Model Assumptions: Logistic regression assumes a linear relationship between continuous predictors and the log-odds of the outcome unless other specifications are included.
 - Predictive Interpretation: Model coefficients, variable importance, and predictive performance do not establish causal relationships between crash characteristics and injury severity.
