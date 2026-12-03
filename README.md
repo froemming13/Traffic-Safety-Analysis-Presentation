@@ -11,10 +11,15 @@ This work was developed as a final project for Drake University, academic year 2
 # Project Overview
 This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations, the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. Logistic regression, Lasso and Ridge regularization, and Random Forest models are used to evaluate predictive performance. Additionally, K-means clustering is used to identify groups of crash records based on selected numerical characteristics.
 
-## Research Question
-Which motor vehicle crash and individual characteristics are associated with severe injury outcomes, and how effectively can statistical and machine learning models distinguish between severe and non-severe injury outcomes?
+## Intended Client
+The intended client for this project is a state or regional traffic safety planning agency responsible for analyzing motor vehicle crashes.
 
-Additionally, can K-means clustering identify meaningful groups of observations with different characteristics and severe-injury proportions?
+The agency is interested in understanding which crash and individual characteristics are associated with severe injuries. It also wants to evaluate whether crash-record information can hekp distinguish severe crashes from less severe ones, as well as identify groups of crashes with different characteristics.
+
+The goal of this analysis is to provide evidence that can help the agency better understand injury severity patterns, evaluate areas for further investigation, and support informed traffic safety planning.
+
+## Research Question
+How can traffic safety agencies use crash and individual characteristics to better understand which crashes are associated with severe injuries or fatalities, identify patterns in crash records, and support decisions about where to focus traffic safety resources?
 
 ## Motivation
 Understanding the characteristics associated with severe motor vehicle injuries can help identify patterns in crash data and improve the interpretation of factors associated with injury severity. Comparing statistical and machine learning approaches also provides insight into tradeoffs between predictive performance and model interpretability.
@@ -317,17 +322,64 @@ However, it did incorrectly classify 2,656 non-severe crashes as severe, and mis
 
 The other three models performed similarly, varying minutely in sensitivity and specificity.
 
+### Descriptive Model Findings
+The final descriptive model (m9) was selected after comparing nine logistic regression models using the Bayesian Information Criterion (BIC). Its BIC of 36,961.84 was the lowest of the nine models, indicating the strongest balance between model fit and complexity among the models evaluated.
+
+For the agency, this model helps identify characteristics of individuals and vehicles that are associated with severe injuries or fatalities. The findings can help prioritize areas for further investigation and inform traffic safety planning. The percentages below describe changes in odds, not changes in the probability of an injury occurring. Each comparison accounts for the other variables included in the model.
+
+1. Alcohol and drug involvement are important areas for traffic safety attention.
+- Individuals recorded as having alcohol involvement had approximately 135% to 192% higher odds of a severe injury outcome than individuals recorded without alcohol involvement.
+- Individuals recorded as having drug involvement had approximately 178% to 306% higher odds than individuals recorded without drug involvement.
+
+These findings support continued attention to impaired-driving prevention, public awareness, and enforcement initiatives. Alcohol and drug involvement stand out as characteristics associated with higher odds of severe injury in the records analyzed.
+
+2. Motorcycle-related records stand out as a major area of concern.
+- Motorycle observations had approximately 1,366% to 2,430% higher odds of a severe injury outcome than observations in the reference vehicle category ((2,3)-door hatchback).
+- Two-door sedan observations had approximately 6% to 50% higher odds than the reference vehicle category ((2,3)-door hatchback).
+
+The particularly strong motorcycle association suggests that motorcycle safety deserves specific attention in future planning. The agency could investigate motorcycle-related injury patterns and consider whether additional rider education, protective equipment awareness, or targeted safety initiatives are warranted. These results identify an area for investigation; they do not establish which intervention would be most effective.
+
+3. Age is associated with differences in injury severity.
+- Each additional year of age was associated with an increase between 1.021 to 1.024 higher odds of a severe injury outcome, holding the other model variables constant.
+
+Although the increase associated with one additional year is relatively small, the relationship accumulates across larger age differences. Age may therefore be useful when examining which populations experience more severe injury outcomes and when considering how safety education and prevention efforts should be targeted.
+
+4. Certain harmful-event and vehicle categories have lower estimated odds.
+Compared with their respective reference categories:
+
+- Collisions with motor vehicles were associated with approximately 70% to 75% lower odds of a severe injury outcome, and between 83% to 87%  lower if the collision was with an object that was not fixed in place compared to collisions with fixed object.
+- Light trucks were associated with 42 to 60% lower odds compared to 2-3 door hatchbacks.
+- Medium/heavy trucks were associated with approximately 81% to 90% lower odds compared to 2-3 door hatchbacks.
+- Buses and other automobiles also had lower estimated odds of severe injury outcome compared to compared to 2-3 door hatchbacks.
+
+These comparisons show that injury severity varies across the type of harmful event and vehicles represented in the data. This can be usesd to examine how injury patterns differ across vehicle and collision categories. However, lower estimated odds should not be interpreted as proof that a certain vehicle or collision is inherently safer.
+
+5. Time and vehicle model year show smaller but significant results.
+- Each additional hour was associated with between 1.3% to 2.1% lower odds of a severe injury outcome.
+- Each additional model year was associated with 3.2% to 3.9% lower odds.
+
+This suggests that the timing of an observation and the age of the vehicle may provide additional information when examining injury severity. The agency could explore whether particular time periods or older vehicle groups warrant closer investigation. These associations should be considered alongside other factors rather than used as stand-alone indicators of risk.
+
+6. Certain demographic categories require careful interpretation.
+The White category had between 32% and 81% higher odds of a severe injury outcome than the reference race category (Asian). The confidence intervals for the Black and Hispanic categories included 1, so there was not sufficient evidence of an association for those categories at the 5% significance level.
+
+These results should not be interpreted as evidence that race causes differences in injury severity, rather, they indicate that the agency must be cautious when interpreting demographic patterns. This predictor should not be used to draw conclusions or make policy decisions, but rather for clustering to better understand their policy groups.
+
 ### Exploratory Clustering Findings
 The K-means analysis identified six clusters based on age, number of occupants, vehicle model year, hour of the accident, and number of vehicles involved.
 
 The clusters were examined using descriptive summaries and severe-injury proportions to explore differences in crash-record characteristics and injury outcomes.
 
 ### Recommendation
-Based on the model comparison, Random Forest provides the strongest overall discrimination performance among the four evaluated approaches. It achieved the highest test-set AUC (0.8439), accuracy (77.7%), and specificity (78.1%). It correctly identified 76.1% of crashes resulting in severe injuries or fatalities.
+I recommend that the agency use the Random Forest model as the strongest starting point among the four evaluated approaches for classifying injury severity in motor vehicle accident records. It achieved the highest test AUC (0.8439) and overall accuracy (77.7%), correctly identifying approximately 76% of observations involving severe injuries or fatalities.
 
-However, its improvement over the logistic regression-based models is relatively modest, and it still failed to identify 690 severe-injury crashes. Random Forest is a reasonable choice for predicting injury severity in this analysis, but its predictions should not be treated as a substitute for other traffic safety assessments.
+However, the model missed 690 severe-injury observations in the test dataset. Therefore, it should be treated as a supplementary analytical tool rather than a stand-alone method for making traffic safety decisions.
 
-The clustering results provide an additional exploratory tool for understanding differences among groups of crash records. These findings should be interpreted as descriptive patterns, rather than evidence of causal relationships.
+I also recommend using the descriptive logistic regression model to examine the characteristics associated with severe injury outcomes. Its odds ratios and confidence intervals provide information that the Random Forest model cannot directly provide, helping the agency understand which characteristics have stronger associations with injury severity.
+
+Finally, the six clusters can help the agency explore groups of observations with different characteristics and severe-injury proportions. These groups could guide additional investigation into patterns that may otherwise be overlooked.
+
+Together, these approaches provide the agency with a way to classify injury severity, understand associated characteristics, and explore distinct patterns in accident records. Before operational use, the predictive model should be evaluated using independently collected data and thresholds selected without using the final test dataset.
 
 ## Limitations
 Several limitations should be considered when interpreting the results.

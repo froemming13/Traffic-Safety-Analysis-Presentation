@@ -125,7 +125,7 @@ table(test.df$severe_bin, test.df$forest_pred)
 # The model achieved an overall accuracy of 77.7%.
 
 ################################
-# Interpretations -------------#
+# Logistic Regression ---------#
 ################################
 
 # Now, we are going to see the relative importance of our variables
@@ -211,6 +211,10 @@ m9 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
 
 BIC(m9) #36961.84
 
+################################
+# MLE Interpretations ---------#
+################################
+
 coef(m9)
 beta <- coef(m9)
 
@@ -219,40 +223,115 @@ exp(beta)
 confint(m9)
 exp(confint(m9))
 
-# The exponentiated confidence intervals allow for interpretation of coefficients
-# in terms of odds ratios. These are calculated at the 5% significance level.
-# For example, drinking and drug use are associated with increased odds of the
-# severe outcome, whereas certain heavier vehicle types have significantly lower
-# odds compared to the baseline category. Certain variables that stand out
-# (and do not include 1 in their range) are considered significant.
-# Any variables that include 1 in their range do not provide sufficient
-# evidence of association at the 5% significance level.
+# The final logistic regression model helps the traffic safety agency identify
+# characteristics associated with higher or lower odds of severe injury.
+# Odds ratios greater than 1 indicate higher odds, while odds ratios below 1
+# indicate lower odds compared with the reference category.
+# Confidence intervals that do not include 1 indicate statistically
+# significant associations at the 5% significance level.
+# These findings can help the agency identify areas for further investigation
+# and inform traffic safety planning. They do not establish causation.
 
-## Significant Increases
-# PREV1: (2.706, 3.074) - between 2.7 and 3.1 times the odds.
-# PREVUnknown: (4.978, 6.354) - between 5 and 6.4 times the odds compared
-#                               to the baseline category.
-# AGE: (1.021, 1.024) - a near negligable increase in odds per additional year.
-# DRINKINGYes: (2.349, 2.915) - between 2.3 and 2.9 times the odds of causing a
-#                               severe injury compared to the baseline (DRINKINGNo).
-# 2-door sedan: (1.059, 1.497) - between 1 and 1.5 times the odds compared
-#                                to the baseline category.
-# Motorcycles: (14.659, 25.296) - between 14.7 and 25.3 times the odds compared
-#                                 to the baseline category.
-# DRUGSYes: (2.777, 4.064) - between 2.8 and 4 times the odds compared to the
-#                            baseline category (DRUGSNo)
+## Significant Increases in Odds
 
-##Significant Decreases
-# Collision with object not fixed: (0.126, 0.166) - odds are 83-87% lower than
-#                                                   the baseline.
-# Light trucks: (0.399, 0.581) - between 0.4 and 0.6 times the odds of the baseline.
-# Heavy trucks: (0.102, 0.193) - between 0.1 and 0.2 times the odds of the baseline.
-# HOUR: (0.979, 0.987) - a negligable decrease in odds per additional hour.
-# MOD_YEAR: (0.961, 0.968) - a small decrease in odds per additional model year.
+# PREVYes: (2.706, 3.074)
+# Observations in this category had approximately 171% to 207% higher odds
+# of severe injury than those who have not had a previous incident. This may help the agency
+# investigate whether previous involvement is associated with injury severity.
 
-## Not significant variables: these ranges included 1.
-# Non-collision, 4/5-door hatchback, Other vehicles, 4-door sedan,
-# Convertible, Station wagon.
+# PREVUnknown: (4.978, 6.354)
+# Observations with unknown previous involvement had approximately 398% to
+# 535% higher odds than those who have not had a previous incident. The agency should investigate
+# whether missing or unrecorded information contributes to this pattern.
+
+# AGE: (1.021, 1.024)
+# Each additional year of age was associated with approximately 2.1% to 2.4%
+# higher odds of severe injury. This can help the agency examine age-related
+# differences when developing traffic safety initiatives.
+
+# DRINKINGYes: (2.349, 2.915)
+# Observations involving alcohol had approximately 135% to 192% higher odds
+# of severe injury than observations without recorded alcohol involvement.
+# This supports continued attention to impaired-driving prevention.
+
+# BODY_TYP2-door sedan: (1.059, 1.497)
+# These observations had approximately 6% to 50% higher odds than those in 2-3 door hatchbacks. 
+# This may be useful when examining differences in injury severity across vehicle types.
+
+# BODY_TYPmotorcycles: (14.659, 25.296)
+# Motorcycle observations had approximately 1,366% to 2,430% higher odds
+# than those in 2-3 door hatchbacks. This is a particularly strong
+# association and suggests motorcycle safety deserves further investigation.
+
+# DRUGSYes: (2.777, 4.064)
+# Observations involving drugs had approximately 178% to 306% higher odds
+# of severe injury than observations without recorded drug involvement.
+# This supports attention to drug-impaired driving prevention.
+
+## Significant Decreases in Odds
+
+# HARM_EVCollision with MVT: (0.257, 0.296)
+# These observations had approximately 70% to 74% lower odds of severe injury
+# than those who had a collision with a fixed object The agency can use this finding
+# to investigate differences in injury severity across collision types.
+
+# HARM_EVCollision with object not fixed: (0.126, 0.166)
+# These observations had approximately 83% to 87% lower odds than
+# those who had a collision with a fixed object.
+
+# BODY_TYPlight trucks: (0.399, 0.581)
+# Light truck observations had approximately 42% to 60% lower odds than
+# those in 2-3 door hatchbacks.
+
+# BODY_TYPmedium/heavy trucks: (0.102, 0.193)
+# Medium/heavy truck observations had approximately 81% to 90% lower odds
+# than those in 2-3 door hatchbacks.
+
+# BODY_TYPbuses: (0.032, 0.201)
+# Bus observations had approximately 80% to 97% lower odds than
+# those in 2-3 door hatchbacks.
+
+# BODY_TYPother automobiles: (0.049, 0.092)
+# These observations had approximately 91% to 95% lower odds than
+# those in 2-3 door hatchbacks.
+
+# HOUR: (0.979, 0.987)
+# Each additional hour was associated with approximately 1.3% to 2.1%
+# lower odds of severe injury. The agency could investigate whether
+# injury severity patterns differ across times of day.
+
+# MOD_YEAR: (0.961, 0.968)
+# Each additional vehicle model year was associated with approximately
+# 3.2% to 3.9% lower odds of severe injury. This may warrant further
+# investigation into differences across vehicle model years.
+
+## Not Statistically Significant
+
+# The following categories had confidence intervals that included 1.
+# Therefore, the model did not provide sufficient evidence of an association
+# with severe injury at the 5% significance level:
+
+# HARM_EVNon-collision
+# BODY_TYP(4,5)-door hatchback
+# BODY_TYPother vehicles
+# BODY_TYP4-door sedan
+# BODY_TYPconvertible
+# BODY_TYPstation wagon
+# RACEBlack
+# RACEHispanic
+
+# These findings do not establish that these categories have no relationship
+# with injury severity. They indicate that the model did not find sufficient
+# statistical evidence of an association at the selected significance level.
+
+## Additional Demographic Finding
+
+# RACEWhite: (1.325, 1.805)
+# This category had approximately 32% to 81% higher odds than the reference
+# race category (Asian). This should be interpreted cautiously and should not be
+# treated as evidence that race causes differences in injury severity.
+# The agency should consider data quality, exposure differences, and broader
+# roadway and social conditions before drawing conclusions.
 
 ################################
 # Lasso & Ridge ---------------#
