@@ -366,9 +366,35 @@ The White category had between 32% and 81% higher odds of a severe injury outcom
 These results should not be interpreted as evidence that race causes differences in injury severity, rather, they indicate that the agency must be cautious when interpreting demographic patterns. This predictor should not be used to draw conclusions or make policy decisions, but rather for clustering to better understand their policy groups.
 
 ### Exploratory Clustering Findings
-The K-means analysis identified six clusters based on age, number of occupants, vehicle model year, hour of the accident, and number of vehicles involved.
+K-means clustering was used to identify groups of motor vehicle accident observations with similar characteristics. Five numerical variables were included: age, number of occupants, vehicle model year, hour of the day, and number of vehicles. These were all standardized prior to clustering so the differences in measurement scales would not disproportionately influence the results.
 
-The clusters were examined using descriptive summaries and severe-injury proportions to explore differences in crash-record characteristics and injury outcomes.
+The elbow method was used to compare solutions containing between 2 and 15 clusters. Six clusters were selected because the elbow plot suggested diminishing improvements beyond this point.
+
+After identifying the six groups, their characteristics and severe injury proportions were compared. Severe injury status was not used to create the clusters, allowing for more free range in examining whether groups formed from other characteristics changed their injury outcomes.
+
+#### Cluster Characteristics and Injury Outcomes
+
+| Cluster | Defining characteristics | Severe injury proportion |
+|---------|--------------------------|--------------------------|
+| 1 | Bus-related observations (small sample of 118) | 1.69% |
+| 2 | Median age 24; older vehicles (median model year 1994) | 18.37% |
+| 3 | Median age 23; late-afternoon observations | 13.88% |
+| 4 | Median age 28; early-morning observations | 25.88% |
+| 5 | Older individuals; median age of 61 | 27.74% |
+| 6 | Middle-aged individuals; median age 45; newer vehicles | 10.33% |
+
+#### Key Findings and Implications for the Agency
+
+- Older individuals (Cluster 5): This group had the highest severe injury proportion at 27.74%. The agency should consider investigating injury patterns among older individuals and whether additional safety education or prevention initiatives may be beneficial.
+- Early-morning observations (Cluster 4): This group had a severe injury proportion of 25.88%, the second highest among the six clusters. Its characteristics also included relatively high recorded alcohol and speed involvement. This suggests an opportunity to investigate early-morning traffic safety patterns and impaired-driving prevention.
+- Younger individuals and late-afternoon observations (Cluster 3): Although this group contained the largest number of observations, its severe injury proportion was 13.88%. The large representation of motor-vehicle collisions provides an additional area for examining collision patterns.
+- Middle-aged individuals and newer vehicles (Cluster 6): This group had the lowest severe injury proportion among the larger clusters, at 10.33%. It provides a useful comparison when examining how injury outcomes differ across groups.
+- Bus-related observations (Cluster 1): Approximately 97.5% of this cluster involved buses, but it contained only 118 observations. Its 1.69% severe injury proportion should therefore be interpreted cautiously because of the small sample size.
+
+#### Overall Interpretation
+The clustering analysis identified meaningful differences in the characteristics, particularly seen in Clusters 4 and 5, which had substantially higher severe injury proportions than Clusters 3 and 6. These findings suggest that age and time-related patterns may be useful areas for further investigation.
+
+The clustering results do complement the predictive and descriptive models. Logistic regression identifies characteristics associated with severe injury outcomes and the predictive models evaluate how accurately injury severity can be classified. Clustering provides another perspective by grouping different observations with similar characteristics together, which can help the agency better understand injury severity patterns and identify areas that require further investigation.
 
 ### Recommendation
 I recommend that the agency use the Random Forest model as the strongest starting point among the four evaluated approaches for classifying injury severity in motor vehicle accident records. It achieved the highest test AUC (0.8439) and overall accuracy (77.7%), correctly identifying approximately 76% of observations involving severe injuries or fatalities.
@@ -391,7 +417,7 @@ Several limitations should be considered when interpreting the results.
 - Model Assumptions: Logistic regression assumes a linear relationship between continuous predictors and the log-odds of the outcome unless other specifications are included.
 - Predictive Interpretation: Model coefficients, variable importance, and predictive performance do not establish causal relationships between crash characteristics and injury severity.
 - Classification Threshold Selection: The threshold for the four models were selected using ROC curves generated from the test dataset. Since the same test data was then used to evaluate accuracy, sensitivity, and specificity, these results may be somewhat skewed.
-- Clustering: K-means is sensitive to variable selection, standardization, and the chosen number of clusters. The resulting groups represent exploratory patterns rather than objectively defined crash categories.
+- Clustering: K-means clustering was performed using only five standardized numerical variables: age, number of occupants, vehicle model year, hour, and number of vehicles. Therefore, the resulting groups do not account for every characteristic that may influence injury severity. Severe injury status was not included in the clustering process and was examined afterward to compare outcomes across groups. The six-cluster solution was selected using the elbow method, but other cluster solutions may also be reasonable. Additionally, Cluster 1 contained only 118 observations, making its results less comparable to those of the larger clusters. The severe injury proportions represent patterns in this sample and should not be interpreted as causal relationships or as estimates of future injury risk.
 
 ---
 
