@@ -1,4 +1,6 @@
-# assistance in setting up via AI
+# Assistance in setting up via ChatGPT
+# Note: install packages and options as seen below are suggestions
+# from ChatGPT to fit my version of R so I can load the dataset.
 # required pre-downloads
 
 options(download.file.method = "wininet")
@@ -15,8 +17,12 @@ install.packages(
   type = "binary"
 )
 
+# Loading the packages
+
 library(zoo)
 library(xts)
+
+# Installing CASdatasets now that the necessary libraries are installed.
 
 install.packages(
   "CASdatasets",
@@ -25,10 +31,13 @@ install.packages(
   dependencies = FALSE
 )
 
+# Loading the package
+
 library(CASdatasets)
 
 data(package = "CASdatasets")
 
+# Viewing the data
 data(usMVTA)
 summary(usMVTA)
 head(usMVTA)

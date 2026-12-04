@@ -54,12 +54,18 @@ us_subset <- us_subset %>%
 table(us_subset$INJ_SEV, useNA="ifany")
 table(us_subset$severe_bin, useNA = "ifany")
 
-# Imputing NA values as the median
-us_subset$severe_bin[is.na(us_subset$severe_bin)] <- median(us_subset$severe_bin, na.rm = TRUE)
+# Removing NA values to reduce noise or incorrect predictions.
+us_subset <- us_subset %>%
+  filter(!is.na(severe_bin))
 
+# Convert the binary response into a factor for classification models.
 us_subset$severe_bin <- as.factor(us_subset$severe_bin)
 
-table(us_subset$severe_bin, useNA="ifany")
+# Check the final distribution of the response variable.
+table(us_subset$severe_bin, useNA = "ifany")
+
+# Check the sample size after removing missing outcomes.
+nrow(us_subset)
 
 # We need to remove variables that should not be in the models.
 
@@ -101,13 +107,13 @@ summary(us_subset2)
 # Now that the variables have been narrowed down,
 # further cleaning is required on a case-by-case basis.
 
-# Imputing
+# Imputing NA's as the median value for specific variables.
 us_subset2$AGE[is.na(us_subset2$AGE)] <- median(us_subset2$AGE, na.rm = TRUE)
 us_subset2$NUMOCCS[is.na(us_subset2$NUMOCCS)] <- median(us_subset2$NUMOCCS, na.rm = TRUE)
 us_subset2$MOD_YEAR[is.na(us_subset2$MOD_YEAR)] <- median(us_subset2$MOD_YEAR, na.rm = TRUE)
 us_subset2$HOUR[is.na(us_subset2$HOUR)] <- median(us_subset2$HOUR, na.rm = TRUE)
 
-# Adding missing values to highest-category.
+# Adding missing values to Non-collision.
 us_subset2$HARM_EV <- as.character(us_subset2$HARM_EV)
 us_subset2$HARM_EV[is.na(us_subset2$HARM_EV)] <- "Non-collision"
 
@@ -115,7 +121,7 @@ table(us_subset2$HARM_EV)
 
 us_subset2$HARM_EV <- factor(us_subset2$HARM_EV)
 
-# Adding an "Unknown" Category for Categorical Variables
+# Adding an "Unknown" Category for Categorical Variables.
 us_subset2 <- us_subset2 %>%
   mutate(
     GENDER = as.character(GENDER),
@@ -169,7 +175,7 @@ us_subset2 <- us_subset2 %>%
                                  "3-door coupe")))
 table(us_subset2$BODY_TYP)
 
-# Finally, removing SPEC_USE as it has minimal reports of special use
+# Finally, removing SPEC_USE as it has minimal reports of special use.
 us_subset2 <- us_subset2 %>%
   select(-c(SPEC_USE))
 

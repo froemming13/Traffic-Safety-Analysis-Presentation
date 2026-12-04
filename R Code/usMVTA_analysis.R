@@ -29,7 +29,7 @@ usforest <- randomForest(severe_bin ~ .,
 
 usforest
 
-# Not horrible. OOB at 14.62%
+# Out-of-bag of 15.09%
 
 ################################
 # Tuning Forest ---------------#
@@ -79,7 +79,13 @@ final_usforest <- randomForest(severe_bin ~ .,
 )
 
 final_usforest
-# OOB rate is 14.73%, about the same as earlier.
+# The final Random Forest uses the mtry value selected
+# through five-fold cross-validation using ROC AUC.
+
+# The out-of-bag error rate provides an estimate of
+# classification error using observations not included in
+# the original sample for each individual tree.
+# The final OOB error rate is 15.1%, the smallest increase from the original model (15.09%).
 
 ################################
 # Forest Results --------------#
@@ -98,13 +104,17 @@ rocCurve <- roc(response = test.df$severe_bin,
 plot(rocCurve, print.thres = TRUE, print.auc = TRUE)
 
 # Interpretations:
-# We have a specificity of 0.781 and a sensitivity of 0.761
-# So, we will predict a non-severe injury 78.1% of the time there is actually
-# a non-severe injury.
-# We will predict a severe injury 76.1% of the time when a severe
-# injury actually occurs.
+# The Random Forest achieved an AUC of 0.848, so it has
+# a good ability to distinguish between severe and non-severe
+# injury observations.
 
-# Area under the curve is 0.844
+# The optimal classification threshold was 0.213.
+
+# We have a specificity of 0.798 and a sensitivity of 0.75
+# So, we will predict a non-severe injury 79.8% of the time there is actually
+# a non-severe injury.
+# We will predict a severe injury 75% of the time when a severe
+# injury actually occurs.
 
 # Now we are creating a column of predicted values to see how our forest performs.
 pi_star <- coords(rocCurve, "best", ret="threshold")$threshold[1]
@@ -117,12 +127,12 @@ test.df
 # Compare actual and predicted values
 table(test.df$severe_bin, test.df$forest_pred)
 
-# The model correctly classified 9,454 non-severe crashes (true negatives)
-# and 2,200 severe crashes (true positives).
-# It incorrectly classified 2,656 non-severe crashes as severe (false positives)
-# and 690 severe crashes as non-severe (false negatives).
+# The model correctly classified 9,439 non-severe crashes (true negatives)
+# and 2,154 severe crashes (true positives).
+# It incorrectly classified 2,391 non-severe crashes as severe (false positives)
+# and 717 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 77.7%.
+# The model achieved an overall accuracy of 78.9%.
 
 ################################
 # Logistic Regression ---------#
@@ -145,21 +155,21 @@ m1 <- glm(severe_bin ~ PREV,
           data = us_subset2,
           family = binomial(link = "logit"))
 
-BIC(m1) #47053.75
+BIC(m1) #46247.89
 
 # Model 2
 m2 <- glm(severe_bin ~ PREV + AGE,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m2) #46103.82
+BIC(m2) #45360.93
 
 # Model 3
-m3 <- glm(severe_bin ~ PREV + AGE + HARM_EV,
+m3 <- glm(severe_bin ~ PREV + AGE + DRINKING,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m3) #43350.09
+BIC(m3) #44144.21
 
 # Model 4
 m4 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
@@ -167,7 +177,7 @@ m4 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m4) #42643.84
+BIC(m4) #42048.78
 
 # Model 5
 m5 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
@@ -175,41 +185,41 @@ m5 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m5) #39303.95
+BIC(m5) #38699.09
 
 # Model 6
 m6 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
-            DRINKING + BODY_TYP + HOUR,
+            DRINKING + BODY_TYP + DRUGS,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m6) #39261.03
+BIC(m6) #38543.39
 
 # Model 7
 m7 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
-            DRINKING + BODY_TYP + HOUR + RACE,
+            DRINKING + BODY_TYP + DRUGS + HOUR,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m7) #37506.89
+BIC(m7) #38497.89
 
 # Model 8
 m8 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
-            DRINKING + BODY_TYP + HOUR + RACE +
-            MOD_YEAR,
+            DRINKING + BODY_TYP + DRUGS + HOUR +
+            RACE,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m8) #37109.16
+BIC(m8) #37101.02
 
 # Model 9
 m9 <- glm(severe_bin ~ PREV + AGE + HARM_EV +
-            DRINKING + BODY_TYP + HOUR + RACE +
-            MOD_YEAR + DRUGS,
+            DRINKING + BODY_TYP + DRUGS + HOUR +
+            RACE + MOD_YEAR,
           data = us_subset2,
           family = binomial(link="logit"))
 
-BIC(m9) #36961.84
+BIC(m9) #36695.93
 
 ################################
 # MLE Interpretations ---------#
@@ -229,74 +239,111 @@ exp(confint(m9))
 # indicate lower odds compared with the reference category.
 # Confidence intervals that do not include 1 indicate statistically
 # significant associations at the 5% significance level.
+#
+# These are adjusted associations, meaning each predictor is interpreted
+# while holding the other variables in the model constant.
 # These findings can help the agency identify areas for further investigation
 # and inform traffic safety planning. They do not establish causation.
 
 ## Significant Increases in Odds
 
-# PREVYes: (2.706, 3.074)
-# Observations in this category had approximately 171% to 207% higher odds
-# of severe injury than those who have not had a previous incident. This may help the agency
-# investigate whether previous involvement is associated with injury severity.
+# PREVYes: (2.718, 3.089)
+# Observations with previous involvement had approximately 172% to 209%
+# higher odds of severe injury than observations without previous involvement.
+# This may help the agency investigate whether previous involvement
+# is associated with injury severity.
 
-# PREVUnknown: (4.978, 6.354)
-# Observations with unknown previous involvement had approximately 398% to
-# 535% higher odds than those who have not had a previous incident. The agency should investigate
-# whether missing or unrecorded information contributes to this pattern.
-
-# AGE: (1.021, 1.024)
-# Each additional year of age was associated with approximately 2.1% to 2.4%
+# AGE: (1.020, 1.023)
+# Each additional year of age was associated with approximately 2.0% to 2.3%
 # higher odds of severe injury. This can help the agency examine age-related
 # differences when developing traffic safety initiatives.
 
-# DRINKINGYes: (2.349, 2.915)
-# Observations involving alcohol had approximately 135% to 192% higher odds
+# DRINKINGYes: (2.355, 2.926)
+# Observations involving alcohol had approximately 136% to 193% higher odds
 # of severe injury than observations without recorded alcohol involvement.
 # This supports continued attention to impaired-driving prevention.
 
-# BODY_TYP2-door sedan: (1.059, 1.497)
-# These observations had approximately 6% to 50% higher odds than those in 2-3 door hatchbacks. 
-# This may be useful when examining differences in injury severity across vehicle types.
+# BODY_TYP2-door sedan: (1.056, 1.492)
+# These observations had approximately 5.6% to 49.2% higher odds of severe
+# injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
+# This may be useful when examining differences in injury severity
+# across vehicle types.
 
-# BODY_TYPmotorcycles: (14.659, 25.296)
-# Motorcycle observations had approximately 1,366% to 2,430% higher odds
-# than those in 2-3 door hatchbacks. This is a particularly strong
-# association and suggests motorcycle safety deserves further investigation.
+# BODY_TYPmotorcycles: (14.576, 25.207)
+# Motorcycle observations had approximately 1,358% to 2,421% higher odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
+# This is a particularly strong association and suggests motorcycle safety
+# deserves further investigation.
 
-# DRUGSYes: (2.777, 4.064)
-# Observations involving drugs had approximately 178% to 306% higher odds
+# DRUGSYes: (2.779, 4.073)
+# Observations involving drugs had approximately 178% to 307% higher odds
 # of severe injury than observations without recorded drug involvement.
 # This supports attention to drug-impaired driving prevention.
 
+# RACEBlack: (1.045, 1.459)
+# Observations in this category had approximately 4.5% to 45.9% higher odds
+# of severe injury than observations in the Asian reference category.
+
+# RACEHispanic: (1.123, 1.564)
+# Observations in this category had approximately 12.3% to 56.4% higher odds
+# of severe injury than observations in the Asian reference category.
+
+# RACEWhite: (1.328, 1.811)
+# Observations in this category had approximately 32.8% to 81.1% higher odds
+# of severe injury than observations in the Asian reference category.
+
+# Race-related associations should be interpreted cautiously.
+# They do not establish that race causes differences in injury severity.
+# The agency should consider data quality, exposure differences, and broader
+# roadway and social conditions before drawing conclusions.
+# Race should not be used alone to direct traffic safety resources.
+
 ## Significant Decreases in Odds
 
-# HARM_EVCollision with MVT: (0.257, 0.296)
-# These observations had approximately 70% to 74% lower odds of severe injury
-# than those who had a collision with a fixed object The agency can use this finding
-# to investigate differences in injury severity across collision types.
+# HARM_EVCollision with MVT: (0.262, 0.302)
+# These observations had approximately 69.8% to 73.8% lower odds of severe
+# injury than observations involving a collision with a fixed object.
+# The agency can use this finding to investigate differences in injury
+# severity across collision types.
 
-# HARM_EVCollision with object not fixed: (0.126, 0.166)
-# These observations had approximately 83% to 87% lower odds than
-# those who had a collision with a fixed object.
+# HARM_EVCollision with object not fixed: (0.105, 0.141)
+# These observations had approximately 85.9% to 89.5% lower odds of severe
+# injury than observations involving a collision with a fixed object.
 
-# BODY_TYPlight trucks: (0.399, 0.581)
-# Light truck observations had approximately 42% to 60% lower odds than
-# those in 2-3 door hatchbacks.
+# BODY_TYPlight trucks: (0.395, 0.575)
+# Light truck observations had approximately 42.5% to 60.5% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
 
-# BODY_TYPmedium/heavy trucks: (0.102, 0.193)
-# Medium/heavy truck observations had approximately 81% to 90% lower odds
-# than those in 2-3 door hatchbacks.
+# BODY_TYPmedium/heavy trucks: (0.101, 0.191)
+# Medium/heavy truck observations had approximately 80.9% to 89.9% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
 
-# BODY_TYPbuses: (0.032, 0.201)
-# Bus observations had approximately 80% to 97% lower odds than
-# those in 2-3 door hatchbacks.
+# BODY_TYPbuses: (0.031, 0.199)
+# Bus observations had approximately 80.1% to 96.9% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
 
-# BODY_TYPother automobiles: (0.049, 0.092)
-# These observations had approximately 91% to 95% lower odds than
-# those in 2-3 door hatchbacks.
+# BODY_TYPother automobiles: (0.050, 0.093)
+# These observations had approximately 90.7% to 95.0% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
 
-# HOUR: (0.979, 0.987)
-# Each additional hour was associated with approximately 1.3% to 2.1%
+# BODY_TYPutility vehicles: (0.443, 0.644)
+# Utility vehicle observations had approximately 35.6% to 55.7% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
+
+# BODY_TYPvan-based trucks: (0.464, 0.711)
+# Van-based truck observations had approximately 28.9% to 53.6% lower odds
+# of severe injury than observations involving the reference vehicle category
+# (2,3)-door hatchbacks.
+
+# HOUR: (0.978, 0.987)
+# Each additional hour was associated with approximately 1.3% to 2.2%
 # lower odds of severe injury. The agency could investigate whether
 # injury severity patterns differ across times of day.
 
@@ -317,18 +364,34 @@ exp(confint(m9))
 # BODY_TYP4-door sedan
 # BODY_TYPconvertible
 # BODY_TYPstation wagon
-# RACEBlack
-# RACEHispanic
 
 # These findings do not establish that these categories have no relationship
 # with injury severity. They indicate that the model did not find sufficient
 # statistical evidence of an association at the selected significance level.
 
-## Additional Demographic Finding
+## Unknown Categories
+
+# PREVUnknown: (5.003, 6.388)
+# Observations with unknown previous involvement had approximately 400% to
+# 539% higher odds than observations without previous involvement.
+# This may reflect missing or unrecorded information rather than a meaningful
+# risk factor and should be interpreted cautiously.
+
+# BODY_TYPUnknown: (21.826, 38.717)
+# This category had substantially higher estimated odds than the reference
+# vehicle category. However, it represents unrecorded vehicle information
+# and should not be interpreted as a substantive vehicle-related risk factor.
+
+# RACEUnknown: (0.057, 0.094)
+# This category had lower estimated odds than the Asian reference category.
+# However, it represents unrecorded demographic information and should not
+# be interpreted as a meaningful demographic finding.
 
 # RACEWhite: (1.325, 1.805)
 # This category had approximately 32% to 81% higher odds than the reference
-# race category (Asian). This should be interpreted cautiously and should not be
+# race category (Asian). 
+
+# These should be interpreted cautiously and should not be
 # treated as evidence that race causes differences in injury severity.
 # The agency should consider data quality, exposure differences, and broader
 # roadway and social conditions before drawing conclusions.
@@ -389,7 +452,6 @@ lr_ridge_cv <- cv.glmnet(x.train,
 best_lasso_lambda <- lr_lasso_cv$lambda.min
 best_ridge_lambda <- lr_ridge_cv$lambda.min
 
-
 # (4). Fitting final models
 
 final_lasso <- glmnet(x.train, y.train,
@@ -402,7 +464,6 @@ final_ridge <- glmnet(x.train, y.train,
                       alpha = 0,
                       lambda = best_ridge_lambda)
 
-
 # (5). Comparing coefficients
 
 lr_lasso_coefs <- coef(final_lasso)
@@ -410,7 +471,6 @@ lr_ridge_coefs <- coef(final_ridge)
 
 lr_lasso_coefs
 lr_ridge_coefs
-
 
 # (6). Predicted probabilities
 
@@ -427,13 +487,13 @@ test.df.preds <- test.df %>%
 # on the test dataset. Lasso and Ridge regularization did not substantially change
 # the overall pattern of predicted probabilities compared to the MLE model.
 
-# MLE and Lasso are 99.92% correlated.
+# MLE and Lasso are 99.99% correlated.
 cor(test.df.preds$mle_pred, test.df.preds$lasso_pred)
 
-# MLE and Ridge are 99.54% correlated.
+# MLE and Ridge are 99.67% correlated.
 cor(test.df.preds$mle_pred, test.df.preds$ridge_pred)
 
-# Ridge and Lasso are 99.71% correlated.
+# Ridge and Lasso are 99.74% correlated.
 cor(test.df.preds$ridge_pred, test.df.preds$lasso_pred)
 
 # MLE ROC Curve and Classification
@@ -471,7 +531,6 @@ test.df.preds$lasso_prediction <- as.factor(
 )
 
 table(test.df.preds$severe_bin, test.df.preds$lasso_prediction)
-
 
 # Ridge ROC Curve and Classification
 ridge_roc <- roc(response = test.df.preds$severe_bin,
@@ -541,48 +600,51 @@ legend("bottomright",
 # However, logistic regression remains competitive, and offers the
 # advantage of interpretability.
 
-auc(mle_roc) # 0.8371
-auc(lasso_roc) # 0.8375
-auc(ridge_roc) # 0.8366
-auc(rocCurve) # 0.8439
+auc(mle_roc) # 0.841
+auc(lasso_roc) # 0.841
+auc(ridge_roc) # 0.840
+auc(rocCurve) # 0.8484
 
 # (3). Specificity and Sensitivity
 
 ## Random Forest
-# The model correctly classified 9,454 non-severe crashes (true negatives)
-# and 2,200 severe crashes (true positives).
-# It incorrectly classified 2,656 non-severe crashes as severe (false positives)
-# and 690 severe crashes as non-severe (false negatives).
+# The model correctly classified 9,439 non-severe crashes (true negatives)
+# and 2,154 severe crashes (true positives).
+# It incorrectly classified 2,391 non-severe crashes as severe (false positives)
+# and 717 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 77.7%.
-# Its sensitivity was 76.1%, meaning it correctly identified 76.1% of
+# The model achieved an overall accuracy of 77.3%.
+# Its sensitivity was 75.0%, meaning it correctly identified 75.0% of
 # crashes that actually resulted in severe injuries or fatalities.
-# Its specificity was 78.1%, meaning it correctly identified 78.1% of
+# Its specificity was 79.8%, meaning it correctly identified 79.8% of
 # crashes that did not result in severe injuries or fatalities.
 
 ## Logistic Regression (MLE)
-# The model correctly classified 9,231 non-severe crashes (true negatives)
-# and 2,194 severe crashes (true positives).
-# It incorrectly classified 2,879 non-severe crashes as severe (false positives)
-# and 696 severe crashes as non-severe (false negatives).
+# The model correctly classified 8,928 non-severe crashes (true negatives)
+# and 2,216 severe crashes (true positives).
+# It incorrectly classified 2,902 non-severe crashes as severe (false positives)
+# and 655 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 76.2%.
-# Its sensitivity was 75.9% and its specificity was 76.2%.
+# The model achieved an overall accuracy of 74.3%.
+# Its ROC threshold was 0.187, with an AUC of 0.841.
+# Its sensitivity was 77.2% and its specificity was 75.5%.
 
 ## Lasso
-# The model correctly classified 9,302 non-severe crashes (true negatives)
-# and 2,180 severe crashes (true positives).
-# It incorrectly classified 2,808 non-severe crashes as severe (false positives)
-# and 710 severe crashes as non-severe (false negatives).
+# The model correctly classified 8,895 non-severe crashes (true negatives)
+# and 2,223 severe crashes (true positives).
+# It incorrectly classified 2,935 non-severe crashes as severe (false positives)
+# and 648 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 76.5%.
-# Its sensitivity was 75.4% and its specificity was 76.8%.
+# The model achieved an overall accuracy of 74.1%.
+# Its ROC threshold was 0.177, with an AUC of 0.841.
+# Its sensitivity was 77.4% and its specificity was 75.2%.
 
 ## Ridge
-# The model correctly classified 9,218 non-severe crashes (true negatives)
-# and 2,200 severe crashes (true positives).
-# It incorrectly classified 2,892 non-severe crashes as severe (false positives)
-# and 690 severe crashes as non-severe (false negatives).
+# The model correctly classified 9,014 non-severe crashes (true negatives)
+# and 2,194 severe crashes (true positives).
+# It incorrectly classified 2,816 non-severe crashes as severe (false positives)
+# and 677 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 76.1%.
-# Its sensitivity was 76.1% and its specificity was 76.1%.
+# The model achieved an overall accuracy of 74.7%.
+# Its ROC threshold was 0.185, with an AUC of 0.840.
+# Its sensitivity was 76.4% and its specificity was 76.2%.

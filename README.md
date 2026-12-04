@@ -9,7 +9,7 @@ This work was developed as a final project for Drake University, academic year 2
 ---
 
 # Project Overview
-This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations, the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. 
+This project analyzes the US Motor Vehicle Traffic Accident (`usMVTA`) dataset from the `CASdatasets` R package to investigate factors associated with severe injuries in motor vehicle crashes. Using a sample of 50,000 observations (49,001 after cleaning), the project develops and compares several classification models to predict whether an observation resulted in a fatal or serious injury. 
 
 The goal is to provide the agency with evidence that can help it understand injury severity patterns, identify populations and circumstances warranting further investigation, and evaluate how statistical models could support traffic safety planning.
 
@@ -48,7 +48,7 @@ The dataset is obtained programmatically through R rather than downloaded manual
 ## Data Preparation
 Data preparation and cleaning were performed programmatically in `usMVTA_cleaning.R`.
 
-The initial dataset was randomly sampled to obtain 50,000 observations using a reproducible seed of 13. The outcome variable, `severe_bin`, was created to distinguish fatal and serious injuries from minor, possible, or no injuries.
+The initial dataset was randomly sampled to obtain 50,000 observations using a reproducible seed of 13. The outcome variable, `severe_bin`, was created to distinguish fatal and serious injuries from minor, possible, or no injuries. The sample was reduced to 49,001 after removal of missing `severe_bin` values.
 
 - Severe injury (1): Fatal Injury or Serious Injury
 - Non-severe injury (0): Minor Injury, Possible Injury, or No Injury
@@ -115,7 +115,7 @@ The repository is organized as follows.
 Contains the R scripts used to load, prepare, analyze, and visualize the dataset.
 
 - CASDataset_Set_Up.R: Installs and loads the required dataset package and supporting packages, and loads the usMVTA dataset.
-- usMVTA_cleaning.R: Randomly samples 50,000 observations, creates the binary response variable, handles missing data, removes unsuitable variables, and prepares the cleaned analysis dataset.
+- usMVTA_cleaning.R: Randomly samples the initial 50,000 observations, creates the binary response variable, handles missing data, removes unsuitable variables, and prepares the cleaned analysis dataset.
 - usMVTA_analysis.R: Performs logistic regression, Lasso, Ridge, and Random Forest modeling. Includes model tuning, evaluation, coefficient interpretation, and ROC/AUC comparisons.
 - usMVTA_clustering.R: Performs K-means clustering using selected standardized numerical variables and examines the characteristics of the resulting clusters.
 - usMVTA_graphics.R: Generates visualizations of model performance, variable importance, injury severity patterns, and cluster characteristics.
@@ -415,7 +415,7 @@ Together, these approaches provide the agency with a way to classify injury seve
 ## Limitations
 Several limitations should be considered when interpreting the results.
 
-- Sampling: The analysis uses a randomly selected sample of 50,000 observations rather than the entire dataset. This could limit how well the findings represent the dataset as a whole.
+- Sampling: The analysis originally uses a randomly selected sample of 50,000 observations rather than the entire dataset. This could limit how well the findings represent the dataset as a whole.
 - Missing Data: Missing outcome and predictor values are handled through imputation and categorical recoding. These procedures may introduce uncertainty or affect model estimates.
 - Outcome Imputation: Missing binary outcome values are imputed using the median of the observed outcome. This assumes that the imputed values reasonably represent the missing observations.
 - Class Imbalance: The distribution of severe and non-severe injury outcomes may influence model performance and the interpretation of classification results.
