@@ -80,34 +80,37 @@ cluster1 <- subset(us_subset2, km_cluster == "1")
 
 summary(cluster1)
 
-## Bus-related cluster
-# This cluster contains only 118 observations, making it substantially
-# smaller than the other clusters. Approximately 97.5% (115/118) of its
-# observations involve buses.
+## Older-adult cluster
+# This cluster contains 11,541 observations.
+# The median age is 61, with a median of 1 occupant and a median vehicle
+# model year of 2002. Observations are centered around 2 PM.
+# Approximately 83.0% (9,583/11,541) involve collisions with motor vehicles.
 
-# The median age is 14, with a median of 34 occupants and a median vehicle
-# model year of 2000. Its severe injury proportion is only 1.69% (2/118).
+# Its severe injury proportion is 25.55% (2,949/11,541).
 
-# Client implication: The agency should examine this group separately
-# because bus-related observations have very different characteristics
-# from the other groups. However, the small sample size means the low
-# severe injury proportion should be interpreted cautiously.
+# Client implication: This group has one of the highest severe injury
+# proportions. The agency should investigate injury patterns among older
+# individuals and consider whether age-related safety concerns warrant
+# additional attention in traffic safety planning.
 
 # Cluster 2
 cluster2 <- subset(us_subset2, km_cluster == "2")
 
 summary(cluster2)
 
-## Mid-twenties cluster
-# The median age is 24, with a median of 2 occupants and a median vehicle
-# model year of 1994. This cluster contains 9,487 observations.
+## Small, unusual vehicle-related cluster
+# This cluster contains only 27 observations, making it substantially
+# smaller than the other groups.
+# The median age is 43, with a median of 1 occupant and a median vehicle
+# model year of 2001. Observations are centered around 11 AM.
+# The recorded number of vehicles is unusually high, with a median of 80.
 
-# Its severe injury proportion is 18.37% (1,743/9,487).
+# Its severe injury proportion is 7.41% (2/27).
 
-# Client implication: This group provides an opportunity to investigate
-# injury severity among younger individuals and observations involving
-# older vehicles. The agency could examine whether vehicle age and other
-# characteristics contribute to patterns within this group.
+# Client implication: This group should be interpreted very cautiously
+# because of its extremely small sample size. The unusually high recorded
+# number of vehicles should also be investigated before drawing conclusions
+# about the characteristics of this group.
 
 # Cluster 3
 cluster3 <- subset(us_subset2, km_cluster == "3")
@@ -115,11 +118,12 @@ cluster3 <- subset(us_subset2, km_cluster == "3")
 summary(cluster3)
 
 ## Early-twenties cluster
+# This cluster contains 15,034 observations.
 # The median age is 23, with a median of 2 occupants and a median vehicle
-# model year of 2004. Observations are centered around 5 PM.
-# Approximately 80.35% involve collisions with motor vehicles.
+# model year of 1997. Observations are centered around 5 PM.
+# Approximately 79.1% (11,890/15,034) involve collisions with motor vehicles.
 
-# Its severe injury proportion is 13.88% (1,903/13,715).
+# Its severe injury proportion is 18.40% (2,766/15,034).
 
 # Client implication: The agency could investigate late-afternoon traffic
 # patterns and the large representation of motor-vehicle collisions in
@@ -131,50 +135,58 @@ cluster4 <- subset(us_subset2, km_cluster == "4")
 
 summary(cluster4)
 
-## Late-twenties cluster
-# The median age is 28, with a median of 2 occupants and a median vehicle
+## Early-morning, late-twenties cluster
+# This cluster contains 10,300 observations.
+# The median age is 28, with a median of 1 occupant and a median vehicle
 # model year of 2001. Observations are centered around 6 AM.
 # This group also has relatively high recorded alcohol and speed involvement
 # and a larger proportion of fixed-object collisions.
 
-# Its severe injury proportion is 25.88% (2,564/9,908).
+# Approximately 9.2% (951/10,300) involve recorded alcohol use.
+# Approximately 14.4% (1,486/10,300) involve recorded speed involvement.
+# Approximately 20.7% (2,131/10,300) involve collisions with fixed objects.
 
-# Client implication: This group has one of the highest severe injury
-# proportions. The agency should consider investigating early-morning
-# traffic patterns, impaired driving, speed involvement, and collision
-# types when evaluating potential traffic safety initiatives.
+# Its severe injury proportion is 25.95% (2,673/10,300).
+
+# Client implication: This group has the highest severe injury proportion
+# among the six clusters. The agency should consider investigating
+# early-morning traffic patterns, impaired driving, speed involvement,
+# and collision types when evaluating potential traffic safety initiatives.
 
 # Cluster 5
 cluster5 <- subset(us_subset2, km_cluster == "5")
 
 summary(cluster5)
 
-## Elderly cluster
-# The median age is 61, with a median of 1 occupant and a median vehicle
-# model year of 2001. This group has the highest severe injury proportion
-# among all six clusters, at 27.74%.
+## Late-twenties cluster with newer vehicles
+# This cluster contains 11,987 observations.
+# The median age is 28, with a median of 2 occupants and a median vehicle
+# model year of 2009. Observations are centered around 4 PM.
 
-# Client implication: This finding suggests that observations involving
-# older individuals deserve particular attention in traffic safety
-# planning. The agency could further investigate age-related injury
-# patterns and evaluate whether additional safety education or prevention
-# initiatives would be beneficial.
+# Its severe injury proportion is 10.22% (1,225/11,987).
+
+# Client implication: This group has a relatively low severe injury
+# proportion compared with Clusters 1, 3, and 4.
+# The agency could investigate whether differences in vehicle model year,
+# age, or other characteristics help explain this pattern.
 
 # Cluster 6
 cluster6 <- subset(us_subset2, km_cluster == "6")
 
 summary(cluster6)
 
-## Middle-aged cluster
-# The median age is 45, with a median of 1 occupant and a median vehicle
-# model year of 2013. Observations are centered around 2 PM.
-# This group has the lowest severe injury proportion among the larger
-# clusters, at 10.33%.
+## Bus-related cluster
+# This cluster contains only 112 observations, making it substantially
+# smaller than the other groups. Approximately 98.2% (110/112) of its
+# observations involve buses.
 
-# Client implication: This group provides a useful comparison with
-# clusters that have higher severe injury proportions. The agency could
-# investigate whether differences in vehicle model year, age, or other
-# characteristics help explain the lower proportion.
+# The median age is 14, with a median of 34 occupants and a median vehicle
+# model year of 2000. Its severe injury proportion is only 1.79% (2/112).
+
+# Client implication: The agency should examine this group separately
+# because bus-related observations have very different characteristics
+# from the other groups. However, the small sample size means the low
+# severe injury proportion should be interpreted cautiously.
 
 ################################
 # Interpretations -------------#
@@ -184,28 +196,28 @@ summary(cluster6)
 # characteristics based on age, number of occupants, vehicle model year,
 # hour, and number of vehicles.
 
-# Cluster 1: A small, bus-related group with a severe injury proportion
-# of 1.69%. Its small sample size requires cautious interpretation.
+# Cluster 1: Older individuals, with a 25.55% severe injury proportion.
 
-# Cluster 2: Younger individuals and older vehicles, with an 18.37%
-# severe injury proportion.
+# Cluster 2: A very small group with unusual recorded vehicle counts
+# and a 7.41% severe injury proportion. Its small sample size requires
+# cautious interpretation.
 
 # Cluster 3: Younger individuals and late-afternoon observations,
-# with a 13.88% severe injury proportion.
+# with an 18.40% severe injury proportion.
 
 # Cluster 4: Late-twenties individuals and early-morning observations,
-# with a 25.88% severe injury proportion.
+# with the highest severe injury proportion at 25.95%.
 
-# Cluster 5: Older individuals, with the highest severe injury proportion
-# of all six clusters at 27.74%.
+# Cluster 5: Late-twenties individuals and newer vehicles,
+# with a 10.22% severe injury proportion.
 
-# Cluster 6: Middle-aged individuals and newer vehicles, with the lowest
-# severe injury proportion among the larger clusters at 10.33%.
+# Cluster 6: A small, bus-related group with a severe injury proportion
+# of 1.79%. Its small sample size requires cautious interpretation.
 
 # Overall, the differences in severe injury proportions suggest that
 # certain groups may warrant closer investigation by the agency.
-# In particular, Clusters 4 and 5 have substantially higher severe injury
-# proportions than Clusters 3 and 6.
+# In particular, Clusters 1 and 4 have the highest severe injury
+# proportions, while Clusters 5 and 6 have lower proportions.
 
 # These clusters are exploratory groupings, not evidence that age,
 # vehicle model year, or time of day directly causes injury severity.
@@ -230,24 +242,30 @@ table(us_subset2$km_cluster)
 # The original dataset has a median age of 32 and a median model year
 # of approximately 2002.
 
-# Cluster 1: Median age of 14, substantially below the overall median.
-# Median occupants of 34, substantially higher than the overall dataset,
-# largely reflecting the bus-related records.
+# Cluster 1: Median age of 61, substantially above the overall median.
+# Median occupants of 1 and median model year of 2002.
+# This is the older-adult cluster.
 
-# Cluster 2: Median age of 24, below the overall median.
-# Median model year of 1994, considerably older than the overall dataset.
+# Cluster 2: Median age of 43, above the overall median.
+# Median occupants of 1 and median model year of 2001.
+# This cluster contains only 27 observations and has an unusually
+# high median number of vehicles (80).
 
 # Cluster 3: Median age of 23, below the overall median.
+# Median occupants of 2 and median model year of 1997.
 # Median hour of 17 (5 PM), later than the overall median hour.
 
 # Cluster 4: Median age of 28, below the overall median.
-# Median hour of 6 AM, considerably earlier than the overall median hour.
+# Median occupants of 1 and median hour of 6 AM,
+# considerably earlier than the overall median hour.
 
-# Cluster 5: Median age of 61, substantially above the overall median,
-# making it the elderly cluster.
+# Cluster 5: Median age of 28, below the overall median.
+# Median model year of 2009, newer than the overall median model year.
+# Median hour of 16 (4 PM).
 
-# Cluster 6: Median age of 45, above the overall median.
-# Median model year of 2013, newer than the overall median model year.
+# Cluster 6: Median age of 14, substantially below the overall median.
+# Median occupants of 34, substantially higher than the overall dataset,
+# largely reflecting the bus-related records.
 
 ################################
 # Injury Rate by Cluster ------#
@@ -273,7 +291,16 @@ ggplot(data = cluster_injury) +
   theme_minimal()
 
 # Client implication:
-# Clusters 4 and 5 have the highest severe injury proportions, while
-# Cluster 6 has the lowest proportion among the larger groups.
+# Clusters 1 and 4 have the highest severe injury proportions,
+# at 25.55% and 25.95%, respectively.
+# Cluster 3 also has a relatively high severe injury proportion
+# of 18.40%.
+
+# Cluster 5 has a lower severe injury proportion of 10.22%.
+# Cluster 2 has a severe injury proportion of 7.41%, but its
+# small sample size of only 27 observations requires caution.
+# Cluster 6 has the lowest severe injury proportion at 1.79%,
+# although it contains only 112 observations.
+
 # These differences can help the agency prioritize additional analysis
 # of the characteristics and circumstances represented in each group.
