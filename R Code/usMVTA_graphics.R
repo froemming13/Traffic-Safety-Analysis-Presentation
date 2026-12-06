@@ -44,23 +44,28 @@ heat_long <- heat_vars %>%
                values_to = "category")
 
 heat_summary <- heat_long %>%
-  group_by(variable, severe_bin, category) %>%
-  summarise(n = n(), .groups = "drop") %>%
-  group_by(variable, severe_bin) %>%
-  mutate(prop = n/sum(n))
+  group_by(variable, category) %>%
+  summarise(
+    severe_rate = mean(severe_bin == 1, na.rm = TRUE),
+    n = n(),
+    .groups = "drop"
+  )
 
 ggplot(heat_summary,
-       aes(x = severe_bin,
+       aes(x = "Severe Injury Proportion",
            y = category,
-           fill = prop)) +
+           fill = severe_rate)) +
   geom_tile() +
+  geom_text(aes(label = scales::percent(severe_rate, accuracy = 0.1)),
+            size = 3) +
   facet_wrap(~variable, scales = "free_y") +
   scale_fill_gradient(low = "#dfc27d",
-                      high = "#018571") +
-  labs(title = "Distribution of Characteristics by Severe Injury",
-       x = "Severe Injury (0 = No, 1 = Yes)",
+                      high = "#018571",
+                      labels = scales::percent) +
+  labs(title = "Severe Injury Proportion by Category",
+       x = NULL,
        y = NULL,
-       fill = "Proportion") +
+       fill = "Severe Injury\nProportion") +
   theme_minimal() +
   theme(plot.title = element_text(face = "bold"))
 
@@ -83,8 +88,11 @@ ggplot(age_hour,
            y = age_group,
            fill = severe_rate)) +
   geom_tile() +
+  geom_text(aes(label = scales::percent(severe_rate, accuracy = 0.1)),
+            size = 3) +
   scale_fill_gradient(low = "#dfc27d",
                       high = "#018571") +
+  scale_x_continuous(breaks = 0:23) +
   labs(title = "Severe Injury Proportion by Age and Hour",
        x = "Hour of Day",
        y = "Age Group",
@@ -137,3 +145,86 @@ legend("bottomright",
        cex = 0.9,
        bty = "n")
 
+# (6). Alcohol and Drug Involvement Bar Graph
+
+alcohol_drug <- us_subset2 %>%
+  filter(
+    DRINKING %in% c("No", "Yes"),
+    DRUGS %in% c("No", "Yes")
+  ) %>%
+  group_by(DRINKING, DRUGS) %>%
+  summarise(
+    n = n(),
+    severe_prop = mean(severe_num, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(data = alcohol_drug) +
+  geom_col(aes(x = DRINKING,
+               y = severe_prop,
+               fill = DRUGS),
+           position = "dodge") +
+  scale_fill_manual(
+    values = c("No" = "#018571",
+               "Yes" = "#80cdc1")
+  ) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Severe Injury Proportion by Alcohol and Drug Involvement",
+    x = "Alcohol Involvement",
+    y = "Severe Injury Proportion",
+    fill = "Drug Involvement"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 13),
+    axis.title = element_text(face = "bold"),
+    legend.position = "right"
+  )
+
+# (7). Vehicle Type and Harmful Event Bubble Plot
+
+# Summarize the number of observations and severe injury
+# proportion for each vehicle type and harmful event.
+
+vehicle_event <- us_subset2 %>%
+  filter(
+    BODY_TYP %in% c(
+      "(2,3)-door hatchback",
+      "4-door sedan",
+      "motorcycles",
+      "light trucks",
+      "medium/heavy trucks",
+      "utility vehicles"
+    ),
+    HARM_EV %in% c(
+      "Collision with MVT",
+      "Collision with fixed object",
+      "Collision with object not fixed",
+      "Non-collision"
+    )
+  ) %>%
+  group_by(BODY_TYP, HARM_EV) %>%
+  summarise(
+    n = n(),
+    severe_prop = mean(severe_num, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(data = vehicle_event) +
+  geom_col(aes(x = HARM_EV,
+               y = severe_prop),
+           fill = "#018571") +
+  facet_wrap(~ BODY_TYP) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Severe Injury Proportion by Vehicle and Harmful Event",
+    x = "Harmful Event",
+    y = "Severe Injury Proportion"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 13),
+    axis.title = element_text(face = "bold"),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+  )
