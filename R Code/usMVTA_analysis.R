@@ -613,7 +613,7 @@ auc(rocCurve) # 0.8484
 # It incorrectly classified 2,391 non-severe crashes as severe (false positives)
 # and 717 severe crashes as non-severe (false negatives).
 
-# The model achieved an overall accuracy of 77.3%.
+# The model achieved an overall accuracy of 78.9%.
 # Its sensitivity was 75.0%, meaning it correctly identified 75.0% of
 # crashes that actually resulted in severe injuries or fatalities.
 # Its specificity was 79.8%, meaning it correctly identified 79.8% of

@@ -32,17 +32,19 @@ Understanding the characteristics associated with severe motor vehicle injuries 
 
 ## Summary of Findings
 
-Random Forest achieved the highest test-set AUC (0.8484), followed closely by Lasso (0.841), logistic regression (0.841), and Ridge (0.840). The relatively small differences in AUC indicate that the more complex Random Forest model provided a modest improvement in discrimination over logistic regression-based approaches.
+The Random Forest model achieved the highest test-set AUC (0.8484), followed closely by Lasso (0.841), logistic regression (0.841), and Ridge (0.840). The relatively small differences in AUC indicate that the more complex Random Forest model provided only a modest improvement in discrimination over the logistic regression-based approaches.
 
-The descriptive analysis identified higher odds of severe injury associated with alcohol involvement, drug involvement, and motorcycle observations. The clustering analysis also identified groups with notably different severe injury proportions, particularly the older-individual group (25.55%) and early-morning group (25.95%). Together, these findings give the agency several areas to investigate when evaluating traffic safety initiatives.
+The descriptive logistic regression analysis identified higher odds of severe injury associated with alcohol involvement, drug involvement, and motorcycle observations. These findings highlight characteristics that may warrant additional attention when evaluating traffic safety initiatives.
 
-The K-means analysis identified six clusters with differing crash-record characteristics and severe-injury proportions. These clusters provide an additional exploratory perspective on patterns within the dataset.
+The K-Means analysis identified six clusters with differing characteristics and severe injury proportions. In particular, the older-individual group had a severe injury proportion of 25.55%, while the early-morning group had the highest proportion at 25.95%. These patterns provide the agency with additional insight into populations and circumstances that may benefit from further investigation and targeted prevention efforts.
+
+Together, the predictive, descriptive, and clustering analyses provide the agency with complementary ways to classify injury severity, understand associated characteristics, and identify potential areas for traffic safety improvements.
 
 # Data
 
 ## Data Sources
 
-The data used in this project come from the `usMVTA` dataset included in the R package `CASdatasets`
+The data used in this project come from the `usMVTA` dataset included in the R package `CASdatasets`.
 
 - Dataset: usMVTA
 - Package: CASdatasets
@@ -50,7 +52,7 @@ The data used in this project come from the `usMVTA` dataset included in the R p
 - Source: CASdatasets R package repository
 
 The dataset is obtained programmatically through R rather than downloaded manually as a separate file. The project setup script installs the necessary dataset package and loads the `usMVTA` dataset.
-- Warning: code may need to be changed depending on version of R being used.
+- Note: code may need to be changed depending on version of R being used.
 
 ## Data Preparation
 
@@ -60,8 +62,6 @@ The initial dataset was randomly sampled to obtain 50,000 observations using a r
 
 - Severe injury (1): Fatal Injury or Serious Injury
 - Non-severe injury (0): Minor Injury, Possible Injury, or No Injury
-
-Records with missing outcome values were imputed using the median of the observed binary outcome.
 
 Variables that are identifiers, redundant with the response, randomly assigned, confidential, or otherwise unsuitable for the initial analysis were removed. Variables with substantial missingness were also excluded. Remaining missing numerical values were imputed using medians, whereas missing categorical values were assigned an "Unknown" category where applicable.
 
@@ -85,7 +85,7 @@ Main Variables
 
 | Variable | Type | Description |
 |----------|------|-------------|
-| ST_CASE | numeric | Unique case number assigned to each crash. *not used in prediction. |
+| ST_CASE | numeric | Unique case number assigned to each crash. This was not used in prediction. |
 | AGE | integer | Age in years; individuals aged 97 or older are coded as 97. (0,97) |
 | GENDER | factor | A character string either 'Female', 'Male', or 'Unknown'. |
 | YEAR | integer | Records the year in which the crash occurred. |
@@ -131,17 +131,17 @@ Contains the R scripts used to load, prepare, analyze, and visualize the dataset
 - CASDataset_Set_Up.R: Installs and loads the required dataset package and supporting packages, and loads the usMVTA dataset.
 - usMVTA_cleaning.R: Randomly samples the initial 50,000 observations, creates the binary response variable, handles missing data, removes unsuitable variables, and prepares the cleaned analysis dataset.
 - usMVTA_analysis.R: Performs logistic regression, Lasso, Ridge, and Random Forest modeling. Includes model tuning, evaluation, coefficient interpretation, and ROC/AUC comparisons.
-- usMVTA_clustering.R: Performs K-means clustering using selected standardized numerical variables and examines the characteristics of the resulting clusters.
+- usMVTA_clustering.R: Performs K-Means clustering using selected standardized numerical variables and examines the characteristics of the resulting clusters.
 - usMVTA_graphics.R: Generates visualizations of model performance, variable importance, injury severity patterns, and cluster characteristics.
 
 ### Graphics/
 
 Contains the visual outputs generated by the analysis scripts, including model comparisons, variable importance plots, injury severity visualizations, and clustering graphs.
 
-- clustering_boxplot.png: Clustering boxplots compare the distributions of the five numerical variables used in the K-means analysis, which helps identify the characteristics that distinguish each cluster.
+- clustering_boxplot.png: Clustering boxplots compare the distributions of the five numerical variables used in the K-Means analysis, which helps identify the characteristics that distinguish each cluster.
 - clustering_elbow_plot.png: Compares the total within-cluster sum of squares across a different number of clusters. The plot shows the curve beginning to flatten after six clusters.
 - clustering_severity_plot.png: Compares the percentage of observations resulting in severe injuries across the six clusters. This helps identify groups that may warrant additional investigation.
-- random_forest_ageversushour.png: Examiens how age and the hour of the day relate to the Random Forest analysis. Provides an additional way to explore patterns involving when observations occur and the ages of the individuals involved. Helps provide context for the agency, and should be viewed as an exploration of patterns in the data rather than direct evidence.
+- random_forest_ageversushour.png: Examines how age and the hour of the day relate to the Random Forest analysis. Provides an additional way to explore patterns involving when observations occur and the ages of the individuals involved. Helps provide context for the agency, and should be viewed as an exploration of patterns in the data rather than direct evidence.
 - random_forest_categorical_heatmap.png: Displays severe injury proportions across the categorical variables, such as alcohol/drug involvement, hit-and-run, person type, weather conditions, and more. This helps show what categories are associated with higher severe injury proportions.
 - random_forest_importancevariables.png: Ranks the predictors according to their contribution to the model's predictive performance. Uses Mean Decrease in Accuracy to evaluate how much the model's accuracy decreases when a variable is permuted. Helps identify which variables contribute the most to distinguishing between severe and non-severe injury.
 - rocCurve_comparison_graph.png: Each curve compares sensitivity against the false positive rate across different classification thresholds. Helps visualize the differences between each model.
@@ -214,7 +214,7 @@ Run the scripts in the following order:
 1. CASDataset_Set_Up.R - installs and loads required packages and the dataset.
 2. usMVTA_cleaning.R - samples, cleans, and prepares the dataset.
 3. usMVTA_analysis.R - performs predictive modeling and model evaluation.
-4. usMVTA_clustering.R - performs K-means clustering and analysis.
+4. usMVTA_clustering.R - performs K-Means clustering and analysis.
 5. usMVTA_graphics.R - generates visualizations from modeling and clustering results.
 
 If the R session is restarted, the scripts must be rerun in order to recreate the objects required for subsequent analyses.
@@ -263,7 +263,7 @@ The regularization parameter was selected using cross-validation.
 
 Ridge regression applies an L2 penalty to logistic regression coefficients. Generally retains all predictors while shrinking coefficient estimates toward zero. This helps reduce the influence of multicollinearity and improve model stability.
 
-The regularization parameter is also selected using cross validation.
+The regularization parameter is also selected using cross-validation.
 
 #### Strengths:
 - Reduces coefficient magnitudes, resulting in potential improved model stability.
@@ -300,7 +300,7 @@ The project compared the predictive performance of the unpenalized logistic regr
 
 ### Unsupervised Clustering
 
-K-means clustering was used to explore the patterns in the crash records using the following numerical variables:
+K-Means clustering was used to explore the patterns in the crash records using the following numerical variables:
 
 - AGE
 - NUMOCCS
@@ -348,7 +348,7 @@ In addition to comparing AUC, each model was evaluated using accuracy, sensitivi
 | Logistic Regression (MLE) | 74.3% | 77.2% | 75.5% |
 | Lasso | 74.1% | 77.4% | 75.2% |
 | Ridge | 74.7% | 76.4% | 76.2% |
-| Random Forest | 77.3% | 75.0% | 79.8% |
+| Random Forest | 78.9% | 75.0% | 79.8% |
 
 Random Forest achieved the highest overall specificity and accuracy. The confusion matrix showed it correctly identified 2,154 of 2,871 observations that resulted in severe injuries. It also correctly identified 9,439 of 11,830 observations that did not result in a severe injury.
 
@@ -405,7 +405,7 @@ Although these associations were statistically significant, they should not be i
 
 ### Exploratory Clustering Findings
 
-K-means clustering was used to identify groups of motor vehicle accident observations with similar characteristics. Five numerical variables were included: age, number of occupants, vehicle model year, hour of the day, and number of vehicles. These were all standardized prior to clustering so the differences in measurement scales would not disproportionately influence the results.
+K-Means clustering was used to identify groups of motor vehicle crash observations with similar characteristics. Five numerical variables were included: age, number of occupants, vehicle model year, hour of the day, and number of vehicles. These were all standardized prior to clustering so the differences in measurement scales would not disproportionately influence the results.
 
 The elbow method was used to compare solutions containing between 2 and 15 clusters. Six clusters were selected because the elbow plot suggested diminishing improvements beyond this point.
 
@@ -435,11 +435,9 @@ After identifying the six groups, their characteristics and severe injury propor
 
 The clustering analysis identified differences in the characteristics, particularly seen in Clusters 1 and 4, which had substantially higher severe injury proportions than Clusters 5 and 6. These findings suggest that age and time-related patterns may be useful areas for further investigation.
 
-The clustering results do complement the predictive and descriptive models. Logistic regression identifies characteristics associated with severe injury outcomes and the predictive models evaluate how accurately injury severity can be classified. Clustering provides another perspective by grouping different observations with similar characteristics together, which can help the agency better understand injury severity patterns and identify areas that require further investigation.
-
 ### Recommendation
 
-I recommend that the agency use the Random Forest model as the strongest starting point among the four evaluated approaches for classifying injury severity in motor vehicle accident records. It achieved the highest test AUC (0.8484) and overall accuracy (77.3%), correctly identifying approximately 75% of observations involving severe injuries or fatalities.
+I recommend that the agency use the Random Forest model as the strongest starting point among the four evaluated approaches for classifying injury severity in motor vehicle crash records. It achieved the highest test AUC (0.8484) and overall accuracy (78.9%), correctly identifying approximately 75% of observations involving severe injuries or fatalities.
 
 However, the model missed 717 severe-injury observations in the test dataset. Therefore, it should be treated as a supplementary analytical tool rather than a stand-alone method for making traffic safety decisions.
 
@@ -447,7 +445,7 @@ I also recommend using the descriptive logistic regression model to examine the 
 
 Finally, the six clusters can help the agency explore groups of observations with different characteristics and severe-injury proportions. These groups could guide additional investigation into patterns that may otherwise be overlooked.
 
-Together, these approaches provide the agency with a way to classify injury severity, understand associated characteristics, and explore distinct patterns in accident records. Before operational use, the predictive model should be evaluated using independently collected data and thresholds selected without using the final test dataset.
+Together, these approaches provide the agency with a way to classify injury severity, understand associated characteristics, and explore distinct patterns in crash records. Before operational use, the predictive model should be evaluated using independently collected data and thresholds selected without using the final test dataset.
 
 ## Limitations
 
@@ -460,7 +458,7 @@ Several limitations should be considered when interpreting the results.
 - Model Assumptions: Logistic regression assumes a linear relationship between continuous predictors and the log-odds of the outcome unless other specifications are included.
 - Predictive Interpretation: Model coefficients, variable importance, and predictive performance do not establish causal relationships between crash characteristics and injury severity.
 - Classification Threshold Selection: The optimal classification thresholds were selected using ROC curves calculated from the test dataset, following the steps demonstrated in class. The selected thresholds were then used to calculate accuracy, sensitivity, and specificity. Because the test dataset was also used to select the thresholds, these classification metrics may provide a somewhat optimistic estimate of performance on completely new observations.
-- Clustering: K-means clustering was performed using only five standardized numerical variables: age, number of occupants, vehicle model year, hour, and number of vehicles. Therefore, the resulting groups do not account for every characteristic that may influence injury severity. Severe injury status was not included in the clustering process and was examined afterward to compare outcomes across groups. The six-cluster solution was selected using the elbow method, but other cluster solutions may also be reasonable. Additionally, Clusters 2 and 6 contained only 27 and 112 observations, respectively, making their results less comparable to those of the larger clusters. Cluster 2 also had an unusually high median recorded number of vehicles. The severe injury proportions represent patterns in this sample and should not be interpreted as causal relationships or as estimates of future injury risk.
+- Clustering: K-Means clustering was performed using only five standardized numerical variables: age, number of occupants, vehicle model year, hour, and number of vehicles. Therefore, the resulting groups do not account for every characteristic that may influence injury severity. Severe injury status was not included in the clustering process and was examined afterward to compare outcomes across groups. The six-cluster solution was selected using the elbow method, but other cluster solutions may also be reasonable. Additionally, Clusters 2 and 6 contained only 27 and 112 observations, respectively, making their results less comparable to those of the larger clusters. Cluster 2 also had an unusually high median recorded number of vehicles. The severe injury proportions represent patterns in this sample and should not be interpreted as causal relationships or as estimates of future injury risk.
 
 ---
 
