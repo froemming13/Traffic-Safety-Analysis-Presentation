@@ -40,6 +40,10 @@ The K-Means analysis identified six clusters with differing characteristics and 
 
 Together, the predictive, descriptive, and clustering analyses provide the agency with complementary ways to classify injury severity, understand associated characteristics, and identify potential areas for traffic safety improvements.
 
+## Presentation
+
+[[View the Final Traffic Safety Analysis Presentation (PDF)](docs/traffic_safety_analysis_presentation.pdf)]
+
 # Data
 
 ## Data Sources
@@ -111,6 +115,8 @@ Main Variables
 The repository is organized as follows.
 
 ```text
+├── docs/                           # Contains the official presentation given.
+│   └── traffic_safety_analysis_presentation.pdf
 ├── Graphics                        # Contains the visualizations generated from the analysis.
 ├── R Code                          # Contains the scripts for data setup, cleaning, modeling, clustering, and visualization.
 │   ├── CASDataset_Set_Up.R         # Downloading and loading the required package.
