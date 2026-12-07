@@ -122,7 +122,9 @@ ggplot(data = cluster_injury) +
 
 # (5). ROC Curve comparison
 
-plot(mle_roc, col = "#a6611a", lwd = 2.5, lty = 1,
+plot(mle_roc, col = "#a6611a", 
+     legacy.axes = TRUE,
+     lwd = 2.5, lty = 1,
      print.auc = TRUE,print.auc.y = 0.3, print.auc.x = 0.4,
      main = "ROC Curve Comparison",
      xlab = "False Positive Rate",
