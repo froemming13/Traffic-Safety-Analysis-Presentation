@@ -32,17 +32,40 @@ Understanding the characteristics associated with severe motor vehicle injuries 
 
 ## Summary of Findings
 
-The Random Forest model achieved the highest test-set AUC (0.8484), followed closely by Lasso (0.841), logistic regression (0.841), and Ridge (0.840). The relatively small differences in AUC indicate that the more complex Random Forest model provided only a modest improvement in discrimination over the logistic regression-based approaches.
+The analysis identified several characteristics associated with severe injury outcomes and demonstrated how predictive modeling and clustering can provide complementary information for traffic safety planning.
 
-The descriptive logistic regression analysis identified higher odds of severe injury associated with alcohol involvement, drug involvement, and motorcycle observations. These findings highlight characteristics that may warrant additional attention when evaluating traffic safety initiatives.
+**Predictive Model Performance**
+The Random Forest model achieved the highest test-set AUC of 0.8484, compared with 0.841 for Lasso, 0.841 for logistic regression, and 0.840 for Ridge. Its overall accuracy was 78.9%, with 75.0% sensitivity and 79.8% specificity. Although Random Forest performed best among the four models, the relatively small AUC differences suggest that the more complex model provided only a modest improvement over the logistic regression-based approaches.
 
-The K-Means analysis identified six clusters with differing characteristics and severe injury proportions. In particular, the older-individual group had a severe injury proportion of 25.55%, while the early-morning group had the highest proportion at 25.95%. These patterns provide the agency with additional insight into populations and circumstances that may benefit from further investigation and targeted prevention efforts.
+**Characteristics Associated with Severe Injury**
+The descriptive logistic regression model identified several notable associations after accounting for the other variables included in the model:
 
-Together, the predictive, descriptive, and clustering analyses provide the agency with complementary ways to classify injury severity, understand associated characteristics, and identify potential areas for traffic safety improvements.
+- **Alcohol involvement:** Observations recorded as having alcohol involvement had approximately 2.63 times the odds of a severe injury outcome compared with observations without recorded alcohol involvement (95% CI: 2.36–2.93).
+- **Drug involvement:** Observations recorded as having drug involvement had approximately 3.36 times the odds of a severe injury outcome compared with observations without recorded drug involvement (95% CI: 2.78–4.07).
+- **Motorcycles:** Motorcycle observations had approximately 19.10 times the odds of a severe injury outcome compared with the reference vehicle category, (2,3)-door hatchbacks (95% CI: 14.58–25.21).
+- **Age:** Each additional year of age was associated with approximately 2.2% higher odds of a severe injury outcome (95% CI for the odds ratio: 1.020–1.023).
+
+These associations identify areas that may warrant additional investigation, particularly impaired-driving prevention, motorcycle safety, and injury patterns across age groups. They represent associations in the available records and should not be interpreted as evidence of causation.
+
+**Distinct Groups Identified Through Clustering**
+The K-Means analysis identified six groups based on age, number of occupants, vehicle model year, hour of the day, and number of vehicles. Severe injury status was not used to create the clusters, allowing injury proportions to be examined after the groups were formed.
+
+Several groups stood out:
+
+- **Older individuals (Cluster 1):** Median age of 61, with a severe injury proportion of 25.55%.
+- **Young adults (Cluster 3):** Median age of 23, with most observations occurring in the late afternoon and a severe injury proportion of 18.40%.
+- **Early-morning observations (Cluster 4):** Median age of 28, with a severe injury proportion of 25.95% — the highest among the six clusters. This group also had relatively high recorded alcohol and speed involvement.
+- **Individuals associated with newer vehicles (Cluster 5):** Median age of 28 and median vehicle model year of 2009, with a severe injury proportion of 10.22%.
+- **Bus-related observations (Cluster 6):** Approximately 98.2% of this group involved buses, with a severe injury proportion of 1.79%. However, this cluster contained only 112 observations and should be interpreted cautiously.
+
+Cluster 2 also contained only 27 observations and had an unusually high median recorded number of vehicles (80), making it less suitable for drawing broader conclusions.
+
+**Overall Interpretation**
+Together, the results suggest that traffic safety planning can benefit from combining predictive modeling with interpretable statistical analysis and exploratory clustering. Random Forest provided the strongest classification performance, logistic regression identified characteristics associated with severe injury outcomes, and clustering revealed distinct groups with different injury proportions. These findings give the agency several areas to investigate further rather than a single measure or model on which to base safety decisions.
 
 ## Presentation
 
-[[View the Final Traffic Safety Analysis Presentation (PDF)](docs/traffic_safety_analysis_presentation.pdf)]
+[[View the Final Traffic Safety Analysis Presentation (PDF)](docs/traffic_safety_analysis_presentation.pdf)
 
 # Data
 
@@ -443,15 +466,21 @@ The clustering analysis identified differences in the characteristics, particula
 
 ### Recommendation
 
-I recommend that the agency use the Random Forest model as the strongest starting point among the four evaluated approaches for classifying injury severity in motor vehicle crash records. It achieved the highest test AUC (0.8484) and overall accuracy (78.9%), correctly identifying approximately 75% of observations involving severe injuries or fatalities.
+Based on the findings, I recommend that the agency consider the following actions:
 
-However, the model missed 717 severe-injury observations in the test dataset. Therefore, it should be treated as a supplementary analytical tool rather than a stand-alone method for making traffic safety decisions.
+1. Use Random Forest as a supplementary injury-severity classification tool.
+Random Forest achieved the strongest overall predictive performance, with a test-set AUC of 0.8484 and accuracy of 78.9%. It correctly identified approximately 75% of observations involving severe injuries. The model could help the agency examine patterns in existing records and identify observations that warrant closer review. However, it missed 717 severe-injury observations in the test dataset, so it should not be used as a stand-alone screening or decision-making tool.
 
-I also recommend using the descriptive logistic regression model to examine the characteristics associated with severe injury outcomes. Its odds ratios and confidence intervals provide information that the Random Forest model cannot directly provide, helping the agency understand which characteristics have stronger associations with injury severity.
+2. Prioritize further investigation into impaired driving and motorcycle safety.
+The descriptive logistic regression results showed substantially higher odds of severe injury associated with recorded alcohol involvement, drug involvement, and motorcycle observations. The agency should consider reviewing existing impaired-driving prevention efforts, motorcycle safety education, and relevant injury patterns. These findings identify areas for further investigation, not proof that any particular intervention will reduce injuries.
 
-Finally, the six clusters can help the agency explore groups of observations with different characteristics and severe-injury proportions. These groups could guide additional investigation into patterns that may otherwise be overlooked.
+3. Use the clustering results to guide more focused traffic safety research.
+The older-individual and early-morning groups had the highest severe injury proportions, at 25.55% and 25.95%, respectively. The agency could investigate whether roadway conditions, driving circumstances, vehicle characteristics, or other factors help explain these patterns. The young-adult group also represents a substantial portion of the observations and may warrant additional examination. The small bus-related and unusual vehicle-count clusters should be interpreted cautiously rather than used as the basis for broad policy decisions.
 
-Together, these approaches provide the agency with a way to classify injury severity, understand associated characteristics, and explore distinct patterns in crash records. Before operational use, the predictive model should be evaluated using independently collected data and thresholds selected without using the final test dataset.
+4. Validate the models before considering operational use.
+Before incorporating the predictive model into agency workflows, its performance should be evaluated on independently collected data. Classification thresholds should also be selected using training or validation data rather than the final test dataset. This would provide a more reliable assessment of how the model may perform on new observations.
+
+Together, these recommendations provide a starting point for using the analysis to support traffic safety research, identify areas for further investigation, and inform future prevention planning. The results should supplement—not replace—professional judgment and additional evaluation.
 
 ## Limitations
 
