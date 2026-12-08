@@ -1,6 +1,8 @@
 # Mikayla Froemming
 # 11/26/2026
 # CASDataset
+# Citation for graph inspiration:
+# https://www.cedricscherer.com/2019/08/05/a-ggplot2-tutorial-for-beautiful-plotting-in-r/
 
 library(RColorBrewer)
 
@@ -184,7 +186,7 @@ ggplot(data = alcohol_drug) +
     legend.position = "right"
   )
 
-# (7). Vehicle Type and Harmful Event Bubble Plot
+# (7). Vehicle Type and Harmful Event Bar Graph
 
 # Summarize the number of observations and severe injury
 # proportion for each vehicle type and harmful event.
@@ -228,5 +230,5 @@ ggplot(data = vehicle_event) +
   theme(
     plot.title = element_text(face = "bold", size = 13),
     axis.title = element_text(face = "bold"),
-    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.x = element_text(angle = 45, hjust = 1)
   )

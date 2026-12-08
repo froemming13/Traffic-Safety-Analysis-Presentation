@@ -141,6 +141,15 @@ The repository is organized as follows.
 ├── docs/                           # Contains the official presentation given.
 │   └── traffic_safety_analysis_presentation.pdf
 ├── Graphics                        # Contains the visualizations generated from the analysis.
+│   ├── clustering_boxplot.png
+│   ├── clustering_elbow_plot.png
+│   ├── clustering_severity_plot.png
+│   ├── random_forest_ageversushour.png
+│   ├── random_forest_categorical_heatmap.png
+│   ├── random_forest_importancevariables.png
+│   ├── rocCurve_comparison_graph.png
+│   ├── severe_injury_harmfulevent_plots.png
+│   └── severe_injury_impaired_plot.png
 ├── R Code                          # Contains the scripts for data setup, cleaning, modeling, clustering, and visualization.
 │   ├── CASDataset_Set_Up.R         # Downloading and loading the required package.
 │   ├── usMVTA_analysis.R           # Analysis of predictive models.
@@ -148,7 +157,7 @@ The repository is organized as follows.
 │   ├── usMVTA_clustering.R         # K-Means clustering.
 │   └── usMVTA_graphics.R           # Graphing for visuals.
 ├── .gitignore
-├── README.md
+└── README.md
 ```
 
 ## Key Files
@@ -496,6 +505,12 @@ Several limitations should be considered when interpreting the results.
 - Clustering: K-Means clustering was performed using only five standardized numerical variables: age, number of occupants, vehicle model year, hour, and number of vehicles. Therefore, the resulting groups do not account for every characteristic that may influence injury severity. Severe injury status was not included in the clustering process and was examined afterward to compare outcomes across groups. The six-cluster solution was selected using the elbow method, but other cluster solutions may also be reasonable. Additionally, Clusters 2 and 6 contained only 27 and 112 observations, respectively, making their results less comparable to those of the larger clusters. Cluster 2 also had an unusually high median recorded number of vehicles. The severe injury proportions represent patterns in this sample and should not be interpreted as causal relationships or as estimates of future injury risk.
 
 ---
+### References
+Follett, L. (2026).
+[Data Mining and General Linear Mining Notes]. Drake University.
+
+Scherer, C. (2019, August 5). A ggplot2 tutorial for beautiful plotting in R.
+https://www.cedricscherer.com/2019/08/05/a-ggplot2-tutorial-for-beautiful-plotting-in-r/
 
 ## Contact Information
 
