@@ -35,9 +35,11 @@ Understanding the characteristics associated with severe motor vehicle injuries 
 The analysis identified several characteristics associated with severe injury outcomes and demonstrated how predictive modeling and clustering can provide complementary information for traffic safety planning.
 
 **Predictive Model Performance**
+
 The Random Forest model achieved the highest test-set AUC of 0.8484, compared with 0.841 for Lasso, 0.841 for logistic regression, and 0.840 for Ridge. Its overall accuracy was 78.9%, with 75.0% sensitivity and 79.8% specificity. Although Random Forest performed best among the four models, the relatively small AUC differences suggest that the more complex model provided only a modest improvement over the logistic regression-based approaches.
 
 **Characteristics Associated with Severe Injury**
+
 The descriptive logistic regression model identified several notable associations after accounting for the other variables included in the model:
 
 - **Alcohol involvement:** Observations recorded as having alcohol involvement had approximately 2.63 times the odds of a severe injury outcome compared with observations without recorded alcohol involvement (95% CI: 2.36–2.93).
@@ -48,6 +50,7 @@ The descriptive logistic regression model identified several notable association
 These associations identify areas that may warrant additional investigation, particularly impaired-driving prevention, motorcycle safety, and injury patterns across age groups. They represent associations in the available records and should not be interpreted as evidence of causation.
 
 **Distinct Groups Identified Through Clustering**
+
 The K-Means analysis identified six groups based on age, number of occupants, vehicle model year, hour of the day, and number of vehicles. Severe injury status was not used to create the clusters, allowing injury proportions to be examined after the groups were formed.
 
 Several groups stood out:
@@ -61,6 +64,7 @@ Several groups stood out:
 Cluster 2 also contained only 27 observations and had an unusually high median recorded number of vehicles (80), making it less suitable for drawing broader conclusions.
 
 **Overall Interpretation**
+
 Together, the results suggest that traffic safety planning can benefit from combining predictive modeling with interpretable statistical analysis and exploratory clustering. Random Forest provided the strongest classification performance, logistic regression identified characteristics associated with severe injury outcomes, and clustering revealed distinct groups with different injury proportions. These findings give the agency several areas to investigate further rather than a single measure or model on which to base safety decisions.
 
 ## Presentation
